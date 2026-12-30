@@ -8,6 +8,7 @@ struct OfferView: View {
     @Bindable var model: OfferViewModel
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var isManaging = false
     @State private var isReadingPrivacy = false
 
@@ -72,6 +73,10 @@ struct OfferView: View {
         Text("L’abonnement dure un an et se renouvelle automatiquement, sauf résiliation dans les réglages de votre compte Apple. Votre historique reste lisible sans payer.")
             .font(.footnote)
             .foregroundStyle(Color.graphiteSoft)
+        // En très grands caractères, le bouton d'achat reste seul en bas : les prix gardent leur place.
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 0) { otherActions }.multilineTextAlignment(.center)
+        }
     }
 
     private var headline: Text {
@@ -93,20 +98,24 @@ struct OfferView: View {
             }
             .buttonStyle(FilledButtonStyle())
             .disabled(model.selectedOffer == nil || model.isWorking)
-            Button { Task { await model.restore() } } label: {
-                Text("Restaurer mes achats").font(.headline).frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(Color.ink)
-            .disabled(model.isWorking)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: Spacing.l) { links }
-                VStack(spacing: 0) { links }
-            }
-            .font(.footnote)
-            .buttonStyle(.plain)
-            .foregroundStyle(Color.ink)
+            if !typeSize.isAccessibilitySize { otherActions }
         }
+    }
+
+    @ViewBuilder private var otherActions: some View {
+        Button { Task { await model.restore() } } label: {
+            Text("Restaurer mes achats").font(.headline).frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Color.ink)
+        .disabled(model.isWorking)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.l) { links }
+            VStack(spacing: 0) { links }
+        }
+        .font(.footnote)
+        .buttonStyle(.plain)
+        .foregroundStyle(Color.ink)
     }
 
     @ViewBuilder private var links: some View {

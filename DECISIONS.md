@@ -56,3 +56,15 @@ Choix faits sans demander, parce que la solution la plus simple suffit. Chacun p
 ## Phase 5
 
 42. **Mois précédents.** Un loyer passé, dû en tout ou en partie, reste sur l'accueil sous le mois en cours, du plus ancien au plus récent, jusqu'à ce qu'il soit payé en entier. Ce sont des lignes et non des cartes, pour rester court quand il y en a plusieurs. On ne remonte pas avant l'ajout du logement. Le décompte « 1 loyer sur 2 reçu » ne porte que sur le mois en cours.
+43. **Trois documents gratuits.** Quittances et reçus partiels comptent. Une correction est gratuite et ne compte pas : corriger une erreur ne doit rien coûter.
+44. **L'offre arrive au moment utile.** Quand les trois documents sont utilisés, « Loyer reçu » ouvre l'offre, puis reprend le loyer demandé dès l'achat. Le total annuel reste toujours lisible ; partager le récapitulatif en PDF ou en CSV demande un achat.
+45. **Prix.** Ils viennent toujours de l'App Store. L'achat unique l'emporte sur l'abonnement si les deux existent.
+46. **Confidentialité et conditions.** La page Confidentialité est dans l'app en attendant la politique en ligne (phase 6), et devra changer quand iCloud sera activé. Les conditions sont le contrat standard d'Apple.
+47. **Rappels** à 18 h, le jour du loyer. L'autorisation est demandée après le premier logement, quand elle a un sens. « Pas encore » repousse de trois jours sans ouvrir l'app. iOS n'en garde que 64 : les plus proches passent d'abord.
+48. **Réponse à un rappel.** Elle ne ferme jamais une saisie en cours. Si le loyer est déjà payé, elle ouvre son document.
+49. **Délégué des notifications à bloc de fin.** La forme `async` annonçait la fin hors du fil principal, et UIKit arrêtait l'app à chaque réponse.
+50. **Verrouillage** désactivé au départ, avec le code de l'iPhone en secours. L'app se couvre dès qu'elle n'est plus active, pour ne rien montrer dans le sélecteur d'apps, et se verrouille en quittant l'écran. Le désactiver demande aussi Face ID.
+51. **Fenêtre de verrouillage UIKit.** `scenePhase` ne signalait pas le départ de l'app, et une vue SwiftUI resterait sous les feuilles ouvertes. `LockCurtain` écoute donc les annonces de `UIScene`.
+52. **Tests d'achat sur iOS 26 et plus.** Le magasin de test d'iOS 18 met une trentaine de secondes par achat et se bloque parfois. Les mêmes tests y passent un par un.
+53. **Mode tournage.** Argument `-demo`, en Debug seulement : deux logements fictifs en mémoire et un chronomètre qui s'arrête quand les copies glissent. L'heure et la batterie sont cachées. Les données, rappels et réglages réels ne sont pas touchés.
+54. **Écran d'achat en très grands caractères.** Seul le bouton d'achat reste fixe en bas, pour laisser voir les prix.

@@ -85,6 +85,11 @@ Dans `AcquitteCore`, des types valeur : `CivilDate`, `Period`, `LeaseTerms`, `Am
 1. Target > Widget Extension : nom `AcquitteWidget`, sans Live Activity, Control ni Configuration App Intent. Lui ajouter App Groups `group.fr.acquitte`.
 2. Target > UI Testing Bundle : nom `AcquitteUITests`.
 
+**Pour essayer l'app depuis Xcode** (Product > Scheme > Edit Scheme > Run)
+
+- Achats : Options > StoreKit Configuration, choisir `Acquitte.storekit`.
+- Mode tournage : Arguments, ajouter `-demo`.
+
 | Identifiant | Valeur |
 | --- | --- |
 | App | `fr.acquitte.app` |
