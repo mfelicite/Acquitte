@@ -77,6 +77,12 @@ public enum FrenchText {
         return items.dropLast().joined(separator: ", ") + " et " + last
     }
 
+    /// « de Hugo Lemaire », « d’Awa Diallo »
+    public static func of(_ name: String) -> String {
+        let first = name.prefix(1).folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "fr_FR"))
+        return ["a", "e", "i", "o", "u"].contains(first) ? "d’\(name)" : "de \(name)"
+    }
+
     private static func day(_ day: Int) -> String {
         day == 1 ? "1er" : String(day)
     }

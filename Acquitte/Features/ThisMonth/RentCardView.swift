@@ -142,18 +142,29 @@ struct RentCardView: View {
         case .partial:
             Button("Ajouter un versement", action: onReceive).buttonStyle(FilledButtonStyle())
         case .paid(_, let receipt?):
-            HStack(spacing: Spacing.s) {
-                Text(verbatim: receipt.cardLine).font(.subheadline)
-                Spacer(minLength: 0)
-                Button { onOpen(receipt) } label: {
-                    Text("Ouvrir").font(.headline).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.s) {
+                    Text(verbatim: receipt.cardLine).font(.subheadline)
+                    Spacer(minLength: 0)
+                    openButton(receipt)
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(Color.ink)
-                .accessibilityLabel("Ouvrir le document")
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: receipt.cardLine).font(.subheadline)
+                    openButton(receipt)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         case .paid, .nothingDue:
             EmptyView()
         }
+    }
+
+    private func openButton(_ receipt: IssuedReceipt) -> some View {
+        Button { onOpen(receipt) } label: {
+            Text("Ouvrir").font(.headline).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Color.ink)
+        .accessibilityLabel("Ouvrir le document")
     }
 }

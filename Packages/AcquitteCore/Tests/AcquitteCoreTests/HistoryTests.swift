@@ -123,4 +123,12 @@ struct HistoryTests {
         #expect(lines[3] == "Total;;;;1440,00;1120,50;;")
         #expect(summary(home(name: "=1+1"), last: period(2027, 1)).csv.contains("'=1+1;janvier 2027"))
     }
+
+    @Test("« de » s'élide devant une voyelle")
+    func elision() {
+        #expect(FrenchText.of("Hugo Lemaire") == "de Hugo Lemaire")
+        #expect(FrenchText.of("Awa Diallo") == "d’Awa Diallo")
+        #expect(FrenchText.of("Élise Roy et Hugo Lemaire") == "d’Élise Roy et Hugo Lemaire")
+        #expect(FrenchText.of("") == "de ")
+    }
 }

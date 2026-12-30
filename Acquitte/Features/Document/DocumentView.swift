@@ -56,7 +56,9 @@ struct DocumentView: View {
     }
 
     private var note: Text? {
-        if let number = model.replacedBy { return Text("Annulé et remplacé par \(number)") }
+        if let number = model.replacedBy { 
+            return model.receipt?.kind == .rentReceipt ? Text("Annulée et remplacée par \(number)") : Text("Annulé et remplacé par \(number)")
+        }
         return model.receipt.map { Text(verbatim: $0.fullStatus) }
     }
 }

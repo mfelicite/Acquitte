@@ -31,6 +31,7 @@ public extension View {
 }
 
 /// Une copie qui pivote autour du coin bas droit, jusqu'à dépasser de `lift` points en haut à gauche.
+/// Derrière une carte haute (très grand texte), elle pivote moins, pour ne pas sortir de l'écran à droite.
 private struct CardCopy: View {
     let color: Color
     let lift: CGFloat
@@ -40,7 +41,8 @@ private struct CardCopy: View {
             .fill(color)
             .opacity(lift == 0 ? 0 : 1)
             .visualEffect { [lift] content, proxy in
-                content.rotationEffect(.radians(asin(min(lift / max(proxy.size.width, 1), 1))), anchor: .bottomTrailing)
+                let sine = min(lift / max(proxy.size.width, 1), lift * 0.75 / max(proxy.size.height, 1), 1)
+                return content.rotationEffect(.radians(asin(sine)), anchor: .bottomTrailing)
             }
             .accessibilityHidden(true)
     }

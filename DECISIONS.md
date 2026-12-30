@@ -5,7 +5,7 @@ Choix faits sans demander, parce que la solution la plus simple suffit. Chacun p
 1. **Reprise de Pour Acquit.** Les dates civiles, le prorata, le cumul des versements, la numérotation et les montants en lettres viennent de `PourAcquit/PourAcquitCore`, avec leurs tests. Le contenu des documents est réécrit d'après les nouvelles maquettes. Le dossier `PourAcquit` n'est pas modifié.
 2. **Packages.** `AcquitteCore` pour les règles et `AcquitteDesign` pour le design system. `AcquitteData` arrive avec la phase 2. Les écrans restent dans la cible de l'app, comme le demande la spécification.
 3. **Réglages du projet.** iOS 18.0 au minimum, Swift 6, français comme langue de développement. Le projet créé par Xcode était en iOS 27.3, Swift 5 et anglais.
-4. **iPad.** L'app reste installable sur iPad, avec la mise en page de l'iPhone. Aucun écran n'est dessiné pour l'iPad.
+4. **iPhone seulement.** Décidé par Matthieu le 30 décembre 2026 : pas de lancement sur iPad. L'app et ses tests ne visent plus que l'iPhone.
 5. **Arrondi.** Au centime le plus proche, moitié vers le haut. Loyer et charges sont arrondis séparément, et le total est la somme des deux.
 6. **Prorata.** Jours occupés sur jours réels du mois, entrée et sortie comprises.
 7. **Montant en lettres.** Sortie de `NumberFormatter` telle quelle : « vingt-et-un » avec traits d'union, orthographe de 1990.
@@ -37,3 +37,18 @@ Choix faits sans demander, parce que la solution la plus simple suffit. Chacun p
 27. **Toujours une page.** Un document très long est réduit par petits pas, jusqu'à 8 points au minimum pour le texte courant. Au-delà, le PDF est refusé plutôt que tronqué.
 28. **Pas encore visible dans l'app.** Un document naît de « Loyer reçu », en phase 4. En attendant, des exemples sont fournis à part, et l'app ne montre rien de factice.
 29. **Cible `AcquitteTests`**, créée par Matthieu, ramenée à iOS 18 et Swift 6 comme l'app.
+
+## Phase 4
+
+30. **Phrase d'attestation.** « Je soussigné(e), … déclare avoir reçu la somme de … et lui en donne quittance. » figure sur la quittance, à la demande de Matthieu. C'est une exception à la règle de la spécification (aucun autre texte juridique que le sien) et au n° 10. Elle n'est pas sur le reçu partiel. Pour la retirer : `ReceiptContent.attestation` renvoie `nil`.
+31. **« Soussigné(e) ».** L'app ne demande pas le genre du bailleur. Une SCI donne « La SCI … déclare », deux bailleurs « Nous soussigné(e)s … déclarons ».
+32. **Rien n'est enregistré avant la remise.** Le versement et le document sont enregistrés quand le système confirme : e-mail envoyé ou mis en brouillon, impression lancée, partage terminé. Annuler ne laisse aucune trace. « Envoyée » veut dire remise à Mail, pas reçue par le locataire.
+33. **Sans Mail configuré**, « Envoyer par e-mail » ouvre la feuille de partage.
+34. **Sans accord du locataire**, on peut seulement imprimer. « Partager » disparaît aussi, puisqu'il permettrait d'envoyer quand même.
+35. **Un document émis garde son loyer.** Modifier le loyer ne change ni les documents ni les mois déjà commencés.
+36. **Correction.** Seul le dernier document du mois se corrige. Le nouveau l'annule et le remplace, l'ancien reste lisible, barré dans l'historique. Si le logement, le bailleur ou le loyer ont changé, on choisit lesquels reprendre.
+37. **Récapitulatif annuel par mois de loyer**, avec la date de réception dans une colonne. Le total compte l'argent reçu, avances comprises.
+38. **CSV** : point-virgule, virgule décimale, UTF-8 avec BOM, pour s'ouvrir dans Excel et Numbers en français.
+39. **Schéma.** Des champs ont été ajoutés sans migration, puisque l'app n'est pas publiée. Après la publication, tout changement passera par `SchemaV2`.
+40. **Une vue PDF neuve par document.** Changer le document d'une `PDFView` affichée figeait l'app après une correction.
+41. **Copies d'une carte haute.** En très grand texte, elles pivotent moins, pour ne pas sortir de l'écran.

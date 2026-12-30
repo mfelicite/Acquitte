@@ -112,6 +112,9 @@
     "Annulé et remplacé par %@" : {
 
     },
+    "Annulée et remplacée par %@" : {
+
+    },
     "Annuler" : {
 
     },
@@ -301,6 +304,9 @@
     "Indiquez le jour où %@ a accepté de recevoir ses quittances par e-mail." : {
 
     },
+    "Indiquez le jour où %@ ont accepté de recevoir leurs quittances par e-mail." : {
+
+    },
     "Indiquez le loyer, par exemple 650,00." : {
 
     },
@@ -316,7 +322,7 @@
     "Jour de paiement" : {
 
     },
-    "L’envoi par e-mail attend l’accord de %@" : {
+    "L’envoi par e-mail attend l’accord %@" : {
 
     },
     "La quittance déjà remise ne change pas. Le nouveau document, %@, l’annule et la remplace." : {
@@ -400,6 +406,16 @@
     },
     "N° %@, remplacé" : {
 
+    },
+    "N° %@, remplace %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "N° %1$@, remplace %2$@"
+          }
+        }
+      }
     },
     "N° %@, remplace %@, %@" : {
       "localizations" : {

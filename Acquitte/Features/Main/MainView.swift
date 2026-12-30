@@ -84,6 +84,15 @@ struct ScreenHeader: View {
     }
 }
 
+extension View {
+    /// Le contenu qui défile ne passe pas sous l'heure.
+    func hidesContentUnderClock() -> some View {
+        overlay(alignment: .top) {
+            Color.clear.frame(height: 0).background(Color.paper, ignoresSafeAreaEdges: .top)
+        }
+    }
+}
+
 #Preview {
     if let store = try? RentalStore(.memory) {
         MainView(model: MainModel(store: store))

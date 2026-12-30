@@ -33,8 +33,7 @@ struct ThisMonthView: View {
             .frame(maxWidth: .infinity)
             .animation(.smooth(duration: 0.42), value: cards.map(\.id))
         }
-        // Le contenu qui défile ne passe pas sous l'heure.
-        .safeAreaInset(edge: .top, spacing: 0) { Color.paper.frame(height: 0) }
+        .hidesContentUnderClock()
         .background(Color.paper)
         .sheet(item: $model.homeForm) { HomeFormView(model: $0) }
         .sheet(item: $model.issue) { IssueView(model: $0) }

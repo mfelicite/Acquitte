@@ -83,6 +83,8 @@ struct IssueView: View {
                 }
             case .all where model.hasPreviousPayments:
                 amountRow(Text("Somme reçue"), model.remainingBefore)
+            case .all where model.month.due.charges == 0:
+                amountRow(Text("Loyer"), model.month.due.rent)
             case .all:
                 let sum = "\(FrenchText.euros(model.month.due.rent)) + \(FrenchText.euros(model.month.due.charges))"
                 FormRow(Text("Loyer et charges")) { Text(verbatim: sum).monospacedDigit() }

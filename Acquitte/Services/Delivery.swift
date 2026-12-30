@@ -117,25 +117,10 @@ private enum DocumentPrinter {
         controller.printInfo = info
         controller.printingItem = pdf
         return await withCheckedContinuation { continuation in
-            let finish: UIPrintInteractionController.CompletionHandler = { _, completed, _ in
+            let isPresented = controller.present(animated: true) { _, completed, _ in
                 continuation.resume(returning: completed)
-            }
-            let isPresented: Bool
-            // Sur iPad, la feuille d'impression s'ancre à un endroit de l'écran.
-            if UIDevice.current.userInterfaceIdiom == .pad, let view = frontView {
-                let bottom = CGRect(x: view.bounds.midX, y: view.bounds.maxY - 80, width: 1, height: 1)
-                isPresented = controller.present(from: bottom, in: view, animated: true, completionHandler: finish)
-            } else {
-                isPresented = controller.present(animated: true, completionHandler: finish)
             }
             if !isPresented { continuation.resume(returning: false) }
         }
-    }
-
-    private static var frontView: UIView? {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        var controller = scenes.compactMap(\.keyWindow).first?.rootViewController
-        while let next = controller?.presentedViewController { controller = next }
-        return controller?.view
     }
 }

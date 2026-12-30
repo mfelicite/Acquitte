@@ -11,6 +11,7 @@ final class ConsentModel: Identifiable {
     private(set) var showsProblem = false
 
     let tenants: String
+    let isPlural: Bool
     let today: CivilDate
 
     @ObservationIgnored private let store: RentalStore
@@ -21,6 +22,7 @@ final class ConsentModel: Identifiable {
         self.today = today
         homeID = home.id
         tenants = FrenchText.list(home.lease.tenantNames)
+        isPlural = home.lease.tenantNames.count > 1
         input = ConsentInput(date: home.lease.emailConsentOn ?? today, email: home.lease.email ?? "")
     }
 

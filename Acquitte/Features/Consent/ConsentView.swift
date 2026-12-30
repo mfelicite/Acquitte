@@ -11,7 +11,7 @@ struct ConsentNotice: View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
             Image(systemName: "exclamationmark.circle").foregroundStyle(Color.attention).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text("L’envoi par e-mail attend l’accord de \(tenants)").font(.headline)
+                Text("L’envoi par e-mail attend l’accord \(FrenchText.of(tenants))").font(.headline)
                 Text("Indiquez la date de cet accord pour envoyer les documents par e-mail. Vous pouvez déjà les imprimer.")
                     .font(.subheadline)
                 Button(action: action) {
@@ -55,11 +55,17 @@ struct ConsentView: View {
                             .accessibilityLabel("E-mail")
                     }
                 } header: {
-                    Text("Indiquez le jour où \(model.tenants) a accepté de recevoir ses quittances par e-mail.")
-                        .font(.body)
-                        .foregroundStyle(Color.graphite)
-                        .textCase(nil)
-                        .padding(.bottom, Spacing.xs)
+                    Group {
+                        if model.isPlural {
+                            Text("Indiquez le jour où \(model.tenants) ont accepté de recevoir leurs quittances par e-mail.")
+                        } else {
+                            Text("Indiquez le jour où \(model.tenants) a accepté de recevoir ses quittances par e-mail.")
+                        }
+                    }
+                    .font(.body)
+                    .foregroundStyle(Color.graphite)
+                    .textCase(nil)
+                    .padding(.bottom, Spacing.xs)
                 }
             }
             .acquitteForm()

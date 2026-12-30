@@ -27,7 +27,7 @@ struct HistoryView: View {
             .frame(maxWidth: 600)
             .frame(maxWidth: .infinity)
         }
-        .safeAreaInset(edge: .top, spacing: 0) { Color.paper.frame(height: 0) }
+        .hidesContentUnderClock()
         .background(Color.paper)
         .sheet(item: $model.document) { DocumentView(model: $0) }
         .sheet(item: $model.share) { file in
@@ -87,11 +87,9 @@ struct HistoryView: View {
                     : Text("\(summary.paidCount) mois payé sur \(summary.rows.count), \(months)")
                 progress.font(.subheadline).foregroundStyle(Color.graphiteSoft)
             }
-            HStack(spacing: Spacing.xs) {
-                Button("PDF", systemImage: "square.and.arrow.up", action: model.sharePDF)
-                    .accessibilityLabel("Partager le récapitulatif en PDF")
-                Button("CSV", systemImage: "square.and.arrow.up", action: model.shareCSV)
-                    .accessibilityLabel("Partager le récapitulatif pour un tableur, en CSV")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.xs) { exports }
+                VStack(spacing: Spacing.xs) { exports }
             }
             .buttonStyle(SoftButtonStyle())
             .padding(.top, Spacing.s)
@@ -100,6 +98,13 @@ struct HistoryView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Spacing.m)
         .groupSurface()
+    }
+
+    @ViewBuilder private var exports: some View {
+        Button("PDF", systemImage: "square.and.arrow.up", action: model.sharePDF)
+            .accessibilityLabel("Partager le récapitulatif en PDF")
+        Button("CSV", systemImage: "square.and.arrow.up", action: model.shareCSV)
+            .accessibilityLabel("Partager le récapitulatif pour un tableur, en CSV")
     }
 
     private var documents: some View {
@@ -157,7 +162,9 @@ struct HistoryView: View {
         if isReplaced {
             receipt.kind == .rentReceipt ? Text("N° \(receipt.number), remplacée") : Text("N° \(receipt.number), remplacé")
         } else if let replaced = receipt.request.replaces?.number {
-            Text("N° \(receipt.number), remplace \(replaced), \(receipt.listStatus)")
+            receipt.delivery == nil
+                ? Text("N° \(receipt.number), remplace \(replaced)")
+                : Text("N° \(receipt.number), remplace \(replaced), \(receipt.listStatus)")
         } else {
             Text("N° \(receipt.number), \(receipt.listStatus)")
         }
