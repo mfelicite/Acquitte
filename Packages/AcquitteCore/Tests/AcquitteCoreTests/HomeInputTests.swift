@@ -98,4 +98,10 @@ struct HomeInputTests {
         let claire = LandlordIdentity(name: "Claire Vasseur", kind: .person, address: PostalAddress(street: "8 rue du Moulin", city: "69003 Lyon"))
         #expect(claire.problems.isEmpty)
     }
+
+    @Test("Dates courtes des formulaires")
+    func shortDates() {
+        #expect(FrenchText.shortDate(day(2025, 9, 1)) == "1er sept. 2025")
+        #expect(FrenchText.shortDate(day(2027, 12, 31)) == "31 déc. 2027")
+    }
 }

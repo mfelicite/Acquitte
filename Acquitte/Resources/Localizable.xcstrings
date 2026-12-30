@@ -1,10 +1,262 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "" : {
+
+    },
+    "Abandonner" : {
+
+    },
+    "Abandonner votre saisie ?" : {
+
+    },
+    "Accord pour l’e-mail" : {
+
+    },
+    "Adresse" : {
+
+    },
+    "Ajouter ma signature" : {
+
+    },
+    "Ajouter mon logement" : {
+
+    },
+    "Ajouter un locataire" : {
+
+    },
+    "Ajouter un logement" : {
+
+    },
+    "Ajouter vos coordonnées" : {
+
+    },
     "Ajoutez votre logement une fois. Ensuite, chaque quittance prend dix secondes." : {
 
     },
+    "Annuler" : {
+
+    },
+    "Aucun" : {
+
+    },
+    "Aucun loyer ce mois-ci" : {
+
+    },
+    "Aucune" : {
+
+    },
+    "Bail" : {
+
+    },
+    "Bailleur" : {
+
+    },
     "Ce mois-ci" : {
+
+    },
+    "Ce montant ne se lit pas. Écrivez par exemple 70,00." : {
+
+    },
+    "Ces informations figurent sur chaque quittance." : {
+
+    },
+    "Cette adresse e-mail est incomplète. Corrigez-la ou effacez-la." : {
+
+    },
+    "Charges" : {
+
+    },
+    "Code postal et ville" : {
+
+    },
+    "Continuer" : {
+
+    },
+    "Continuer la saisie" : {
+
+    },
+    "Donnez un nom à ce logement, pour le reconnaître." : {
+
+    },
+    "E-mail" : {
+
+    },
+    "Elle est posée sur chaque document." : {
+
+    },
+    "Elles sont toujours sur votre iPhone. Déverrouillez-le, puis réessayez." : {
+
+    },
+    "En attente" : {
+
+    },
+    "Enregistrement impossible" : {
+
+    },
+    "Enregistrer" : {
+
+    },
+    "Entrée" : {
+
+    },
+    "Facultatif" : {
+
+    },
+    "Ferme le calendrier" : {
+
+    },
+    "Fermer" : {
+
+    },
+    "Forfait" : {
+
+    },
+    "Indiquez l’adresse : elle figure sur la quittance." : {
+
+    },
+    "Indiquez l’adresse e-mail, ou retirez la date d’accord." : {
+
+    },
+    "Indiquez le code postal et la ville." : {
+
+    },
+    "Indiquez le loyer, par exemple 650,00." : {
+
+    },
+    "Indiquez le nom du bailleur : il figure sur la quittance." : {
+
+    },
+    "Indiquez le nom du locataire." : {
+
+    },
+    "Indiquez votre adresse : elle est obligatoire sur la quittance." : {
+
+    },
+    "Jour de paiement" : {
+
+    },
+    "La sortie est avant l’entrée. Corrigez l’une des deux dates." : {
+
+    },
+    "Le %@" : {
+
+    },
+    "Le premier et le dernier mois sont calculés au nombre de jours." : {
+
+    },
+    "Locataire" : {
+
+    },
+    "Logement" : {
+
+    },
+    "Logements" : {
+
+    },
+    "Loyer" : {
+
+    },
+    "Loyer hors charges" : {
+
+    },
+    "Nom" : {
+
+    },
+    "Nom de la SCI" : {
+
+    },
+    "Nom, adresse et signature" : {
+
+    },
+    "Numéro et rue" : {
+
+    },
+    "OK" : {
+
+    },
+    "Ouvre le calendrier" : {
+
+    },
+    "Prénom et nom" : {
+
+    },
+    "Provision" : {
+
+    },
+    "Recommencer" : {
+
+    },
+    "Réessayer" : {
+
+    },
+    "Refaire" : {
+
+    },
+    "Refaire la signature" : {
+
+    },
+    "Réglages" : {
+
+    },
+    "Retirer la date" : {
+
+    },
+    "Sans cet accord, vous pourrez seulement imprimer ses quittances." : {
+
+    },
+    "Signature" : {
+
+    },
+    "Signature enregistrée" : {
+
+    },
+    "Signez avec le doigt." : {
+
+    },
+    "Signez une fois du doigt. Votre signature sera posée sur chaque document." : {
+
+    },
+    "Signez une fois pour continuer : votre signature est posée sur chaque document." : {
+
+    },
+    "Sortie" : {
+
+    },
+    "Studio, maison…" : {
+
+    },
+    "Terminer" : {
+
+    },
+    "Textes vérifiés en décembre 2026. Acquitte ne remplace pas un conseil juridique." : {
+
+    },
+    "Total par mois" : {
+
+    },
+    "Type de charges" : {
+
+    },
+    "Une personne" : {
+
+    },
+    "Une SCI" : {
+
+    },
+    "Ville" : {
+
+    },
+    "Vos données ne s’ouvrent pas" : {
+
+    },
+    "Votre saisie est toujours à l’écran. Vérifiez l’espace libre de votre iPhone, puis réessayez." : {
+
+    },
+    "Vous" : {
+
+    },
+    "Zone de signature" : {
 
     }
   },

@@ -28,6 +28,17 @@ public enum FrenchText {
         "\(day(date.day)) \(period(date.period))"
     }
 
+    /// « 1er sept. 2025 », pour les lignes de formulaire.
+    public static func shortDate(_ date: CivilDate) -> String {
+        let months = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
+        return "\(dayNumber(date.day)) \(months[date.month - 1]) \(date.year)"
+    }
+
+    /// « 1er », « 5 »
+    public static func dayNumber(_ day: Int) -> String {
+        day == 1 ? "1er" : String(day)
+    }
+
     /// « du 1er au 31 janvier 2027 », « du 12 au 31 janvier 2027 » au prorata.
     public static func range(from first: CivilDate, to last: CivilDate) -> String {
         first.period == last.period

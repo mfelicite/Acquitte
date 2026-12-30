@@ -17,3 +17,15 @@ Choix faits sans demander, parce que la solution la plus simple suffit. Chacun p
 13. **Adresse en deux champs**, rue et ville, comme dans les maquettes. « 69003 Lyon » donne « Fait à Lyon ».
 14. **Noms de couleurs.** `pink` et `yellow` s'appellent `brightPink` et `brightYellow` dans le code : SwiftUI a déjà `Color.pink` et `Color.yellow`.
 15. **Écran d'accueil de la phase 1.** Il montre la phrase de l'écran vide, sans le bouton « Ajouter mon logement » ni la barre d'onglets : ils arrivent en phase 2 avec ce qu'ils ouvrent.
+
+## Phase 2
+
+16. **Données sur l'iPhone seulement, pour l'instant.** Le schéma respecte les règles de CloudKit, mais la synchronisation s'activera avec la capacité iCloud du projet.
+17. **Deux magasins.** La signature (et plus tard les PDF) est dans un dossier chiffré quand l'iPhone est verrouillé. Le reste garde la protection par défaut, pour les rappels.
+18. **Première ouverture.** Logement, puis Vous. Les deux s'enregistrent ensemble avec « Terminer ». Annuler avant n'enregistre rien.
+19. **Signature obligatoire.** « Vous » ne s'enregistre pas sans elle, puisqu'elle est posée sur chaque document.
+20. **Depuis Réglages**, « Vous » s'ouvre en feuille avec « Annuler », et non « Retour », pour ne pas perdre une modification sans prévenir.
+21. **« Terminer » plutôt qu'« Enregistrer »** en haut de Logement : sur iOS 27, « Enregistrer » coupait le titre.
+22. **Date d'entrée proposée : le 1er du mois en cours**, pour qu'un locataire déjà en place doive le mois entier.
+23. **Ce qui attend.** La carte n'a ni perforation ni « Loyer reçu », l'accueil n'a pas la barre « Ce mois / Historique » (phase 4), et Réglages n'a pas la section App (phase 5). Aucun bouton inactif en attendant.
+24. **Bail hors du mois.** La carte reste, avec « Aucun loyer ce mois-ci ».

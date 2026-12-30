@@ -69,7 +69,7 @@ Dans `AcquitteCore`, des types valeur : `CivilDate`, `Period`, `LeaseTerms`, `Am
 
 **Avant la phase 2**
 
-1. Confirmer les identifiants ci-dessous.
+1. ~~Confirmer les identifiants ci-dessous.~~ Confirmés par Matthieu le 30 décembre 2026.
 2. File > New > Target > Unit Testing Bundle : nom `AcquitteTests`, système de test Swift Testing, cible testée Acquitte.
 
 **Une fois les identifiants confirmés**, cible Acquitte, Signing & Capabilities :
@@ -84,7 +84,7 @@ Dans `AcquitteCore`, des types valeur : `CivilDate`, `Period`, `LeaseTerms`, `Am
 1. Target > Widget Extension : nom `AcquitteWidget`, sans Live Activity, Control ni Configuration App Intent. Lui ajouter App Groups `group.fr.acquitte`.
 2. Target > UI Testing Bundle : nom `AcquitteUITests`.
 
-| Identifiant proposé | Valeur |
+| Identifiant | Valeur |
 | --- | --- |
 | App | `fr.acquitte.app` |
 | Groupe | `group.fr.acquitte` |
@@ -92,4 +92,4 @@ Dans `AcquitteCore`, des types valeur : `CivilDate`, `Period`, `LeaseTerms`, `Am
 | Abonnement annuel | `fr.acquitte.annuel` |
 | Achat unique | `fr.acquitte.avie` |
 
-En attendant, le projet garde `com.matthieufelicite.Acquitte` et aucune capacité n'est activée.
+Le projet utilise déjà `fr.acquitte.app`. Aucune capacité n'est activée, et rien n'est encore enregistré chez Apple par Claude.
