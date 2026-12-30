@@ -5,11 +5,15 @@
     "Release",
   ],
   "localizations": {
-    "development": "en",
+    "development": "fr",
     "supported": [
       "Base",
     ],
   },
+  "packages": [
+    { "kind": "local", "path": "Packages/AcquitteCore" },
+    { "kind": "local", "path": "Packages/AcquitteDesign" },
+  ],
   "files": [
     { "kind": "folder", "path": "Acquitte", "target-membership": [ "Acquitte" ] },
     {
@@ -30,6 +34,10 @@
         "compile-sources",
         "frameworks",
         "resources",
+      ],
+      "package-product-members": [
+        { "product-name": "AcquitteCore", "build-phase": { "build-phase": "frameworks" } },
+        { "product-name": "AcquitteDesign", "build-phase": { "build-phase": "frameworks" } },
       ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
@@ -56,7 +64,7 @@
         "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
         "SWIFT_EMIT_LOC_STRINGS": "YES",
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
-        "SWIFT_VERSION": "5.0",
+        "SWIFT_VERSION": "6.0",
         "TARGETED_DEVICE_FAMILY": "1,2",
       },
     },
@@ -114,7 +122,7 @@
     "GCC_WARN_UNINITIALIZED_AUTOS": "YES_AGGRESSIVE",
     "GCC_WARN_UNUSED_FUNCTION": "YES",
     "GCC_WARN_UNUSED_VARIABLE": "YES",
-    "IPHONEOS_DEPLOYMENT_TARGET": "27.3",
+    "IPHONEOS_DEPLOYMENT_TARGET": "18.0",
     "LOCALIZATION_PREFERS_STRING_CATALOGS": "YES",
     "MTL_ENABLE_DEBUG_INFO[config=Debug]": "INCLUDE_SOURCE",
     "MTL_ENABLE_DEBUG_INFO[config=Release]": "NO",
