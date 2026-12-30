@@ -26,14 +26,40 @@
     },
   ],
   "files": [
+    { "path": "AcquitteWidgetExtension.entitlements" },
     { "kind": "folder", "path": "Acquitte", "target-membership": [ "Acquitte" ] },
     { "kind": "folder", "path": "AcquitteTests", "target-membership": [ "AcquitteTests" ] },
     {
+      "kind": "folder",
+      "path": "AcquitteWidget",
+      "target-membership": [
+        "AcquitteWidgetExtension",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "AcquitteWidgetExtension",
+          "exclusions": [
+            "Info.plist",
+          ],
+        },
+      ],
+    },
+    { "kind": "folder", "path": "AcquitteUITests", "target-membership": [ "AcquitteUITests" ] },
+    {
+      "kind": "group",
+      "name": "Frameworks",
+      "children": [
+        { "path": "<SDK>/System/Library/Frameworks/WidgetKit.framework", "target-membership": [ "AcquitteWidgetExtension/frameworks" ] },
+        { "path": "<SDK>/System/Library/Frameworks/SwiftUI.framework", "target-membership": [ "AcquitteWidgetExtension/frameworks" ] },
+      ],
+    }, {
       "kind": "group",
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/Acquitte.app", "id": "08903C6630E54A1C007BBE8E", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/AcquitteTests.xctest", "id": "0840775030E585B200C578B6", "type": "wrapper.cfbundle", "index": false },
+        { "path": "<PRODUCTS>/AcquitteWidgetExtension.appex", "id": "0840794F30E59A0B00C578B6", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Acquitte/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
+        { "path": "<PRODUCTS>/AcquitteUITests.xctest", "id": "0840796930E59AAF00C578B6", "type": "wrapper.cfbundle", "index": false },
       ],
     },
   ],
@@ -43,10 +69,18 @@
       "id": "08903C6530E54A1C007BBE8E",
       "product": "Products/Acquitte.app",
       "product-type": "application",
+      "dependencies": [
+        "AcquitteWidgetExtension",
+      ],
       "build-phases": [
         "compile-sources",
         "frameworks",
         "resources",
+        {
+          "kind": "copy",
+          "name": "Embed Foundation Extensions",
+          "bundle-base-path": "plugins-directory",
+        },
       ],
       "package-product-members": [
         {
@@ -66,6 +100,7 @@
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
+        "CODE_SIGN_ENTITLEMENTS": "Acquitte/Acquitte.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
         "CURRENT_PROJECT_VERSION": "1",
         "DEVELOPMENT_TEAM": "4V94S2KTTL",
@@ -83,6 +118,7 @@
         "MARKETING_VERSION": "1.0",
         "PRODUCT_BUNDLE_IDENTIFIER": "fr.acquitte.app",
         "PRODUCT_NAME": "$(TARGET_NAME)",
+        "REGISTER_APP_GROUPS": "YES",
         "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
         "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
         "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
@@ -121,6 +157,85 @@
         "SWIFT_VERSION": "6.0",
         "TARGETED_DEVICE_FAMILY": "1",
         "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/Acquitte.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Acquitte",
+      },
+    }, {
+      "name": "AcquitteWidgetExtension",
+      "id": "0840794E30E59A0B00C578B6",
+      "product": "Products/AcquitteWidgetExtension.appex",
+      "product-type": "app-extension",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "package-product-members": [
+        {
+          "product-name": "AcquitteCore",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "AcquitteDesign",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
+      "build-settings": {
+        "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
+        "ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME": "WidgetBackground",
+        "CODE_SIGN_ENTITLEMENTS": "AcquitteWidgetExtension.entitlements",
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "1",
+        "DEVELOPMENT_TEAM": "4V94S2KTTL",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "AcquitteWidget/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Acquitte",
+        "INFOPLIST_KEY_NSHumanReadableCopyright": "",
+        "IPHONEOS_DEPLOYMENT_TARGET": "18.0",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+          "@executable_path/../../Frameworks",
+        ],
+        "MARKETING_VERSION": "1.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "fr.acquitte.app.AcquitteWidget",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "REGISTER_APP_GROUPS": "YES",
+        "SKIP_INSTALL": "YES",
+        "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_EMIT_LOC_STRINGS": "YES",
+        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
+        "SWIFT_VERSION": "6.0",
+        "TARGETED_DEVICE_FAMILY": "1",
+      },
+    }, {
+      "name": "AcquitteUITests",
+      "id": "0840796830E59AAF00C578B6",
+      "product": "Products/AcquitteUITests.xctest",
+      "product-type": "bundle.ui-testing",
+      "test-host-target": "Acquitte",
+      "dependencies": [
+        "Acquitte",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "build-settings": {
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "1",
+        "DEVELOPMENT_TEAM": "4V94S2KTTL",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "IPHONEOS_DEPLOYMENT_TARGET": "18.0",
+        "MARKETING_VERSION": "1.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "fr.acquitte.app.AcquitteUITests",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "STRING_CATALOG_GENERATE_SYMBOLS": "NO",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_EMIT_LOC_STRINGS": "NO",
+        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
+        "SWIFT_VERSION": "6.0",
+        "TARGETED_DEVICE_FAMILY": "1",
+        "TEST_TARGET_NAME": "Acquitte",
       },
     },
   ],

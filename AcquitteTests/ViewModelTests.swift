@@ -59,7 +59,7 @@ struct ViewModelTests {
         let form = HomeFormModel(store: store, today: today)
         fill(form)
         #expect(!form.proceed())
-        #expect(form.isShowingLandlord)
+        #expect(form.path == [.landlord])
         #expect(!form.finish())
         #expect(store.homes.isEmpty)
         #expect(store.landlord == nil)

@@ -57,9 +57,9 @@ struct PurchaseTests {
         try await wait { entitlements.plan == nil }
     }
 
-    /// StoreKit répond avec un léger retard.
+    /// Le magasin de test annonce parfois un changement avec quinze secondes de retard.
     private func wait(for condition: () -> Bool) async throws {
-        for _ in 0..<50 {
+        for _ in 0..<200 {
             await entitlements.refresh()
             if condition() { return }
             try await Task.sleep(for: .milliseconds(100))

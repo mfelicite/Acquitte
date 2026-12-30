@@ -15,6 +15,9 @@ final class FakeSystem {
     private(set) var pending: [Reminder] = []
     private(set) var isPaid: (RentKey) -> Bool = { _ in false }
 
+    // Widget
+    private(set) var roundups: SharedRoundups?
+
     // Face ID
     var authentication = AuthenticationServices.Outcome.success
     private(set) var authenticationCount = 0
@@ -42,6 +45,8 @@ final class FakeSystem {
             replacePending: { self.pending = $0; self.isPaid = $1 }
         ), defaults: defaults)
     }
+
+    var widget: WidgetUpdates { WidgetUpdates { self.roundups = $0 } }
 
     var lock: AppLock {
         AppLock(system: AuthenticationServices(method: { .faceID }, authenticate: { _ in

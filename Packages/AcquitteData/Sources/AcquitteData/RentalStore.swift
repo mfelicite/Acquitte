@@ -157,6 +157,12 @@ public final class RentalStore {
         )
     }
 
+    /// Combien de loyers sont dus pour ce mois, et combien sont reçus en entier.
+    public func roundup(for period: Period) -> RentRoundup {
+        let due = homes.compactMap { month(period, home: $0) }
+        return RentRoundup(period: period, due: due.count, paid: due.filter(\.settlement.isFullyPaid).count)
+    }
+
     // MARK: Lecture
 
     private func reload() throws {

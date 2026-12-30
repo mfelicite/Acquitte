@@ -1,0 +1,10 @@
+{
+  "sourceLanguage" : "fr",
+  "strings" : {
+    "Aucun loyer ce mois-ci" : {},
+    "Les loyers reçus ce mois-ci." : {},
+    "Loyers du mois" : {},
+    "Ouvrez Acquitte pour voir vos loyers" : {}
+  },
+  "version" : "1.1"
+}

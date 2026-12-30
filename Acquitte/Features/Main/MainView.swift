@@ -99,6 +99,6 @@ extension View {
 
 #Preview {
     if let store = try? RentalStore(.memory) {
-        MainView(model: MainModel(store: store, reminders: Reminders(), lock: AppLock(), entitlements: Entitlements()))
+        MainView(model: MainModel(store: store, reminders: Reminders(), lock: AppLock(), entitlements: Entitlements(), widget: WidgetUpdates { _ in }))
     }
 }

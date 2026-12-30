@@ -12,12 +12,15 @@ final class HomeFormModel: Identifiable {
         var name: String
     }
 
+    enum Step: Hashable { case landlord }
+
     var input: HomeInput
     var tenants: [Tenant] {
         didSet { input.tenantNames = tenants.map(\.name) }
     }
     var saveFailed = false
-    var isShowingLandlord = false
+    /// `[.landlord]` quand « Vous » est ouvert.
+    var path: [Step] = []
     private var hasTriedToSave = false
 
     /// L'écran « Vous », tant que le bailleur n'est pas enregistré.
@@ -69,7 +72,7 @@ final class HomeFormModel: Identifiable {
         hasTriedToSave = true
         guard input.problems.isEmpty else { return false }
         if landlordForm != nil {
-            isShowingLandlord = true
+            path = [.landlord]
             return false
         }
         return save()

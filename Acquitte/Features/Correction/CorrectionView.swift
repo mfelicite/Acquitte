@@ -74,11 +74,11 @@ struct CorrectionView: View {
             date: Binding { day.wrappedValue.receivedOn } set: { if let date = $0 { day.wrappedValue.receivedOn = date } },
             suggestion: model.today, latest: model.today
         )
-        FormRow(Text("Du locataire")) {
+        FormRow(Text("Du locataire"), isField: true) {
             AmountField(title: "Du locataire", text: day.tenantText)
                 .focused($focus, equals: Field(day: day.wrappedValue.id, source: .tenant))
         }
-        FormRow(Text("De l’aide au logement")) {
+        FormRow(Text("De l’aide au logement"), isField: true) {
             AmountField(title: "De l’aide au logement", text: day.housingAidText)
                 .focused($focus, equals: Field(day: day.wrappedValue.id, source: .housingAid))
         }

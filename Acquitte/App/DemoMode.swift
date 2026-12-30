@@ -21,12 +21,16 @@ final class DemoMode {
         if stoppedAt == nil { stoppedAt = .now }
     }
 
-    func makeAppModel() -> AppModel {
+    /// L'app en mémoire : pleine pour le tournage, vide (argument `-empty`) pour le test du parcours complet.
+    static func makeAppModel() -> AppModel? {
+        let isEmpty = ProcessInfo.processInfo.arguments.contains("-empty")
+        guard current != nil || isEmpty else { return nil }
         let defaults = UserDefaults(suiteName: "demo") ?? .standard
         defaults.removePersistentDomain(forName: "demo")
         let silent = NotificationServices(permission: { .allowed }, askPermission: {}, replacePending: { _, _ in })
         return AppModel(
-            lock: AppLock(defaults: defaults), reminders: Reminders(system: silent, defaults: defaults), makeStore: Self.makeStore
+            lock: AppLock(defaults: defaults), reminders: Reminders(system: silent, defaults: defaults),
+            widget: WidgetUpdates { _ in }, makeStore: { isEmpty ? try RentalStore(.memory) : try makeStore() }
         )
     }
 
@@ -43,7 +47,7 @@ final class DemoMode {
         self.window = window
     }
 
-    static func makeStore() throws -> RentalStore {
+    private static func makeStore() throws -> RentalStore {
         let store = try RentalStore(.memory)
         let today = CivilDate(.now, calendar: Calendar(identifier: .gregorian))
         let landlord = LandlordIdentity(

@@ -78,7 +78,7 @@ struct IssueView: View {
             }
             switch model.share {
             case .part:
-                FormRow(Text("Somme reçue"), problem: model.problem == .unreadableAmount ? DraftProblem.unreadableAmount.text : nil) {
+                FormRow(Text("Somme reçue"), problem: model.problem == .unreadableAmount ? DraftProblem.unreadableAmount.text : nil, isField: true) {
                     AmountField(title: "Somme reçue", text: $model.amountText).focused($isEditingAmount)
                 }
             case .all where model.hasPreviousPayments:

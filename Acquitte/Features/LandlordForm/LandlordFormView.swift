@@ -101,7 +101,7 @@ struct LandlordFormView: View {
 
     private func field(_ title: LocalizedStringKey, text: Binding<String>, prompt: LocalizedStringKey, problem: LandlordProblem) -> some View {
         let problemText = problemText(problem)
-        return FormRow(Text(title), problem: problemText) {
+        return FormRow(Text(title), problem: problemText, isField: true) {
             TextField(title, text: text, prompt: Text(prompt).foregroundStyle(Color.graphiteSoft))
                 .focused($focus, equals: problem)
                 .frame(minHeight: 44)

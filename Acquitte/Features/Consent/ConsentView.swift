@@ -44,7 +44,7 @@ struct ConsentView: View {
                         date: Binding { model.input.date } set: { if let day = $0 { model.input.date = day } },
                         suggestion: model.today, latest: model.today
                     )
-                    FormRow(Text("E-mail"), problem: model.isEmailInvalid ? Text("Indiquez l’adresse e-mail complète du locataire.") : nil) {
+                    FormRow(Text("E-mail"), problem: model.isEmailInvalid ? Text("Indiquez l’adresse e-mail complète du locataire.") : nil, isField: true) {
                         TextField("E-mail", text: $model.input.email, prompt: Text(verbatim: "nom@exemple.fr").foregroundStyle(Color.graphiteSoft))
                             .focused($isEditingEmail)
                             .keyboardType(.emailAddress)

@@ -8,11 +8,15 @@ public struct FormRow<Value: View>: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let label: Text
     private let problem: Text?
+    private let isField: Bool
     private let value: Value
+    @FocusState private var isFocused: Bool
 
-    public init(_ label: Text, problem: Text? = nil, @ViewBuilder value: () -> Value) {
+    /// `isField` : la valeur est un champ de texte. Toucher la ligne n'importe où ouvre alors le clavier.
+    public init(_ label: Text, problem: Text? = nil, isField: Bool = false, @ViewBuilder value: () -> Value) {
         self.label = label
         self.problem = problem
+        self.isField = isField
         self.value = value()
     }
 
@@ -28,10 +32,13 @@ public struct FormRow<Value: View>: View {
                     .fixedSize(horizontal: !isStacked, vertical: true)
                     .accessibilityHidden(true)
                 value
+                    .focused($isFocused)
                     .multilineTextAlignment(isStacked ? .leading : .trailing)
                     .frame(maxWidth: .infinity, alignment: isStacked ? .leading : .trailing)
             }
             .frame(minHeight: 44)
+            .contentShape(.rect)
+            .gesture(TapGesture().onEnded { isFocused = true }, isEnabled: isField)
             if let problem {
                 FormProblem(problem).padding(.bottom, Spacing.xs)
             }

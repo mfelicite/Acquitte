@@ -68,3 +68,9 @@ Choix faits sans demander, parce que la solution la plus simple suffit. Chacun p
 52. **Tests d'achat sur iOS 26 et plus.** Le magasin de test d'iOS 18 met une trentaine de secondes par achat et se bloque parfois. Les mêmes tests y passent un par un.
 53. **Mode tournage.** Argument `-demo`, en Debug seulement : deux logements fictifs en mémoire et un chronomètre qui s'arrête quand les copies glissent. L'heure et la batterie sont cachées. Les données, rappels et réglages réels ne sont pas touchés.
 54. **Écran d'achat en très grands caractères.** Seul le bouton d'achat reste fixe en bas, pour laisser voir les prix.
+55. **Widget.** Petit format seulement : un rond par loyer du mois, coché quand il est reçu, et « 1 loyer sur 2 reçu en décembre ». Jaune, puis rose quand tout est reçu, dans les deux thèmes. Les ronds rapetissent au-delà de trois loyers et disparaissent au-delà de dix. Ni nom ni montant, puisque l'écran d'accueil se voit.
+56. **Données du widget.** L'app écrit dans le groupe partagé le nombre de loyers dus et reçus, pour le mois en cours et les onze suivants : le widget change donc de mois sans que l'app soit ouverte. Il n'ouvre jamais la base. Un loyer reçu à moitié ne compte pas comme reçu.
+57. **Targets créés dans Xcode** alignés sur l'app : iOS 18, iPhone, Swift 6.
+58. **Test du parcours complet**, d'une app vide (argument `-empty`, en Debug seulement) à la quittance partagée. Il est en XCTest : avec Swift Testing, les attentes du second test échouaient aussitôt.
+59. **« Vous » s'ouvre par un chemin de navigation.** Avec un booléen, iOS 18 refermait l'écran quand le clavier se fermait au même moment. Le test du parcours l'a trouvé.
+60. **Toute la ligne d'un champ ouvre le clavier**, pas seulement la partie droite.

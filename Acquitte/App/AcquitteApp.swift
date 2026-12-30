@@ -9,7 +9,7 @@ struct AcquitteApp: App {
 
     private static func makeModel() -> AppModel {
         #if DEBUG
-        if let demo = DemoMode.current { return demo.makeAppModel() }
+        if let model = DemoMode.makeAppModel() { return model }
         #endif
         return AppModel()
     }

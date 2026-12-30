@@ -14,7 +14,7 @@ struct HomeFormView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $model.path) {
             Form {
                 homeSection
                 tenantSection
@@ -38,7 +38,7 @@ struct HomeFormView: View {
                     }
                 }
             }
-            .navigationDestination(isPresented: $model.isShowingLandlord) {
+            .navigationDestination(for: HomeFormModel.Step.self) { _ in
                 if let landlordForm = model.landlordForm {
                     LandlordFormView(model: landlordForm) {
                         if model.finish() { dismiss() }
@@ -147,7 +147,7 @@ struct HomeFormView: View {
         _ title: LocalizedStringKey, text: Binding<String>, prompt: LocalizedStringKey, focus field: Field, problems: HomeProblem?...
     ) -> some View {
         let problem = problems.compactMap(\.self).compactMap(problemText).first
-        return FormRow(Text(title), problem: problem) {
+        return FormRow(Text(title), problem: problem, isField: true) {
             TextField(title, text: text, prompt: Text(prompt).foregroundStyle(Color.graphiteSoft))
                 .focused($focus, equals: field)
                 .frame(minHeight: 44)
@@ -161,7 +161,7 @@ struct HomeFormView: View {
 
     private func amountField(_ title: LocalizedStringKey, text: Binding<String>, focus field: Field, problem: HomeProblem) -> some View {
         let problem = problemText(problem)
-        return FormRow(Text(title), problem: problem) {
+        return FormRow(Text(title), problem: problem, isField: true) {
             HStack(spacing: Spacing.xxs) {
                 TextField(title, text: text, prompt: Text(verbatim: "0,00").foregroundStyle(Color.graphiteSoft))
                     .focused($focus, equals: field)

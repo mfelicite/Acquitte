@@ -111,10 +111,7 @@ final class ThisMonthViewModel {
     }
 
     /// Combien de loyers sont reçus en entier, sur ceux qui sont dus.
-    var progress: (paid: Int, due: Int) {
-        let due = cards.filter { $0.status != .nothingDue }
-        return (due.filter(\.isPaid).count, due.count)
-    }
+    var progress: RentRoundup { store.roundup(for: period) }
 
     /// À l'ouverture et au retour dans l'app : le mois a pu changer entre-temps.
     func refresh() {

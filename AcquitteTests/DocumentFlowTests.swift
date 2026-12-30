@@ -36,7 +36,7 @@ struct DocumentFlowTests {
     private func main(_ entitlements: Entitlements? = nil) -> MainModel {
         let now = day.startDate(in: calendar)!
         return MainModel(
-            store: store, reminders: system.reminders, lock: system.lock, entitlements: entitlements ?? system.entitlements,
+            store: store, reminders: system.reminders, lock: system.lock, entitlements: entitlements ?? system.entitlements, widget: system.widget,
             inbox: inbox, services: system.services, now: { now }
         )
     }
@@ -74,7 +74,7 @@ struct DocumentFlowTests {
         #expect(store.documents[0].delivery == DocumentDelivery(method: .emailed, on: day))
         #expect(store.documents[0].cardLine == "Quittance envoyée le 5 janvier")
         #expect(thisMonth.cards[0].isPaid)
-        #expect(thisMonth.progress == (1, 1))
+        #expect(thisMonth.progress.isComplete)
     }
 
     @Test("Un versement partiel, puis le reste : un reçu, puis une quittance")
@@ -94,7 +94,7 @@ struct DocumentFlowTests {
         #expect(thisMonth.cards[0].status == .partial(
             remaining: FrenchText.shortEuros(320), received: FrenchText.shortEuros(400), fraction: 400.0 / 720
         ))
-        #expect(thisMonth.progress == (0, 1))
+        #expect(thisMonth.progress.paid == 0)
 
         let second = try receive(thisMonth)
         #expect(second.hasPreviousPayments)
@@ -420,5 +420,17 @@ struct DocumentFlowTests {
         await model.handle(ReminderAnswer(rent: rent, choice: .all), closing: .zero)
         #expect(model.thisMonth.issue == nil)
         #expect(model.thisMonth.document?.documentID == store.documents.first?.id)
+    }
+
+    @Test("Le widget suit chaque loyer reçu, et connaît déjà le mois prochain")
+    func widgetFollows() async throws {
+        let main = main()
+        await main.refresh()
+        #expect(system.roundups?[day.period]?.headline == "0 loyer sur 1")
+        let issue = try receive(main.thisMonth)
+        await issue.delivery.print(try #require(issue.outgoing))
+        await main.refresh()
+        #expect(system.roundups?[day.period]?.isComplete == true)
+        #expect(system.roundups?[day.period.next]?.paid == 0)
     }
 }

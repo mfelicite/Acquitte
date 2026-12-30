@@ -20,11 +20,12 @@ final class MainModel {
     @ObservationIgnored private let reminders: Reminders
     @ObservationIgnored private let lock: AppLock
     @ObservationIgnored private let entitlements: Entitlements
+    @ObservationIgnored private let widget: WidgetUpdates
     @ObservationIgnored private let inbox: ReminderInbox
     @ObservationIgnored private let today: () -> CivilDate
 
     init(
-        store: RentalStore, reminders: Reminders, lock: AppLock, entitlements: Entitlements,
+        store: RentalStore, reminders: Reminders, lock: AppLock, entitlements: Entitlements, widget: WidgetUpdates,
         inbox: ReminderInbox = .shared, services: DeliveryServices = .system,
         calendar: Calendar = Calendar(identifier: .gregorian), now: @escaping () -> Date = { .now }
     ) {
@@ -33,6 +34,7 @@ final class MainModel {
         self.reminders = reminders
         self.lock = lock
         self.entitlements = entitlements
+        self.widget = widget
         self.inbox = inbox
         self.today = today
         thisMonth = ThisMonthViewModel(store: store, entitlements: entitlements, services: services, calendar: calendar, now: now)
@@ -54,6 +56,7 @@ final class MainModel {
     /// À l'ouverture, au retour dans l'app et après chaque enregistrement.
     func refresh() async {
         thisMonth.refresh()
+        widget.update(store: store, today: today())
         await reminders.update(store: store, today: today())
     }
 
