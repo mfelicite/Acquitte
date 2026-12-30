@@ -31,19 +31,14 @@ public struct PillChoice<Option: Hashable>: View {
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, Spacing.s)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .background {
-                            if isSelected {
-                                RoundedRectangle(cornerRadius: 22)
-                                    .fill(Color.action)
-                                    .matchedGeometryEffect(id: "selection", in: namespace)
-                            }
-                        }
+                        .matchedGeometryEffect(id: option, in: namespace)
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
+        .background { SelectionGlass(cornerRadius: 22).matchedGeometryEffect(id: selection, in: namespace, isSource: false) }
         .padding(3)
         .background(Color.well, in: .rect(cornerRadius: 25))
     }

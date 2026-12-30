@@ -1,4 +1,6 @@
+import AcquitteCore
 import AcquitteData
+import Foundation
 import Observation
 
 /// Ouvre les données au lancement. L'ouverture peut échouer, par exemple si l'iPhone est encore
@@ -7,6 +9,8 @@ import Observation
 final class AppModel {
     enum State {
         case opening
+        /// Tant que le bailleur n'est pas enregistré.
+        case welcoming(OnboardingModel)
         case ready(MainModel)
         case failed
     }
@@ -34,12 +38,26 @@ final class AppModel {
     }
 
     func open() {
-        if case .ready = state { return }
+        switch state {
+        case .ready, .welcoming: return
+        case .opening, .failed: break
+        }
         do {
             let store = try makeStore()
-            state = .ready(MainModel(store: store, reminders: reminders, lock: lock, entitlements: entitlements, widget: widget))
+            if store.landlord == nil {
+                let today = CivilDate(.now, calendar: Calendar(identifier: .gregorian))
+                state = .welcoming(OnboardingModel(store: store, today: today) { [weak self] in self?.start(store) })
+            } else {
+                start(store)
+            }
         } catch {
             state = .failed
         }
     }
+
+    private func start(_ store: RentalStore) {
+        state = .ready(MainModel(store: store, reminders: reminders, lock: lock, entitlements: entitlements, widget: widget))
+    }
+
+    var isWelcoming: Bool { if case .welcoming = state { true } else { false } }
 }

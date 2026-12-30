@@ -41,8 +41,8 @@ final class MainModel {
         history = HistoryViewModel(store: store, entitlements: entitlements, services: services, today: today)
     }
 
-    /// Sans logement, il n'y a rien à parcourir : pas d'onglets.
-    var showsDock: Bool { !store.homes.isEmpty }
+    /// Sans logement, l'écran vide a déjà son bouton.
+    var showsAdd: Bool { tab == .thisMonth && !store.homes.isEmpty }
 
     func openSettings() {
         settings = SettingsViewModel(store: store, reminders: reminders, lock: lock, entitlements: entitlements, today: today())

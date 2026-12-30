@@ -74,3 +74,15 @@ Choix faits sans demander, parce que la solution la plus simple suffit. Chacun p
 58. **Test du parcours complet**, d'une app vide (argument `-empty`, en Debug seulement) à la quittance partagée. Il est en XCTest : avec Swift Testing, les attentes du second test échouaient aussitôt.
 59. **« Vous » s'ouvre par un chemin de navigation.** Avec un booléen, iOS 18 refermait l'écran quand le clavier se fermait au même moment. Le test du parcours l'a trouvé.
 60. **Toute la ligne d'un champ ouvre le clavier**, pas seulement la partie droite.
+
+## Nouveaux écrans
+
+61. **Boutons en verre d'Apple** (`glassProminent`) à partir d'iOS 26, bouton plein du système (`borderedProminent`) avant, avec les mêmes teintes. Bleu pour ce qui fait avancer, bleu pâle pour Réglages, « Annuler », « Fermer » et le retour, blanc sur l'écran d'accueil bleu.
+62. **Segments qui glissent.** L'onglet choisi et les choix à deux options sont un seul verre teinté (`glassEffect`) qui se déplace : un bouton `glassProminent` par segment ne pourrait pas glisser de l'un à l'autre.
+63. **Taille des boutons.** Le système ajoute ses propres marges, retirées pour garder 44, 50 et 62 points. Un test le vérifie sur chaque version. iOS 26 n'est pas installé sur ce Mac : vérifié sur iOS 18 et iOS 27.
+64. **Première ouverture** : accueil, essai, nom, adresse, signature. Elle s'affiche tant que le bailleur n'est pas enregistré, et tout s'enregistre à la fin. Quitter l'app en route la fait recommencer. La carte d'essai est un exemple annoncé comme tel, jamais enregistré.
+65. **La signature peut attendre.** Remise avec « Plus tard », elle est demandée quand on touche « Loyer reçu », puis l'app reprend ce loyer. Aucun document ne peut être créé sans elle. Cela remplace la signature obligatoire de la phase 2.
+66. **Un logement s'ajoute en cinq questions** et se modifie en un seul formulaire. Depuis la vérification, « Continuer » et le retour ramènent directement à la vérification.
+67. **Accord pour l'e-mail.** L'étape demande l'adresse et la date de l'accord. La date n'est pas proposée d'avance : c'est au bailleur de l'indiquer. Sans accord, il choisit « Imprimées ».
+68. **Écran vide** : les onglets restent visibles, sans le bouton « + », puisque l'écran a déjà le sien.
+69. **À revoir avec iCloud.** Sur un second iPhone, la première ouverture s'afficherait avant l'arrivée des données synchronisées.

@@ -93,9 +93,12 @@ public struct HomeInput: Hashable, Sendable {
         )
     }
 
-    private var cleanedTenantNames: [String] {
+    /// Les locataires nommés, sans les champs laissés vides.
+    public var cleanedTenantNames: [String] {
         tenantNames.map(\.trimmed).filter { !$0.isEmpty }
     }
+
+    public var hasEmail: Bool { !email.trimmed.isEmpty }
 
     /// Contrôle volontairement simple : le vrai contrôle est fait par Mail à l'envoi.
     static func looksLikeEmail(_ value: String) -> Bool {

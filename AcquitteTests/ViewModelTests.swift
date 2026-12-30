@@ -44,35 +44,155 @@ struct ViewModelTests {
         let form = HomeFormModel(store: store, today: today)
         #expect(form.problems.isEmpty)
         #expect(!form.hasChanges)
-        #expect(!form.proceed())
+        #expect(!form.save())
         #expect(form.problems.first == .missingLabel)
         fill(form)
         #expect(form.problems.isEmpty)
         #expect(form.hasChanges)
         #expect(form.monthlyTotal == FrenchText.euros(720))
-        #expect(form.proceed())
+        #expect(form.save())
         #expect(store.homes.map(\.label) == ["Studio des Lilas"])
     }
 
-    @Test("Première ouverture : rien n'est enregistré avant la fin, puis tout l'est")
-    func firstLaunch() throws {
+    @Test("Création : on n'avance qu'avec des réponses, et rien n'est enregistré avant la fin")
+    func newHome() throws {
+        try saveLandlord()
+        let model = NewHomeModel(store: store, today: today)
+        #expect(!model.hasChanges)
+        model.next()
+        #expect(model.step == .home)
+        #expect(!model.isReady)
+
+        fill(model.form)
+        model.next()
+        model.next()
+        #expect(model.step == .rent)
+        model.form.input.rentText = "abc"
+        #expect(!model.isReady)
+        #expect(model.problem(.invalidRent) == .invalidRent)
+        model.form.input.rentText = ""
+        #expect(model.problem(.invalidRent) == nil)
+        model.form.input.rentText = "650"
+        model.next()
+        #expect(model.form.input.rentText == "650,00")
+
+        // Par e-mail, il faut l'adresse et l'accord.
+        #expect(model.step == .delivery)
+        #expect(!model.isReady)
+        model.form.input.email = "hugo@example"
+        model.form.input.emailConsentOn = today
+        #expect(!model.isReady)
+        #expect(model.problem(.invalidEmail) == .invalidEmail)
+        model.form.input.email = "hugo@example.com"
+        model.next()
+        #expect(model.step == .check)
+        #expect(model.answers.map(\.title) == ["Studio des Lilas", "Hugo Lemaire", "\(FrenchText.euros(720)) par mois", "Quittances par e-mail"])
+        #expect(store.homes.isEmpty)
+        #expect(model.add())
+        #expect(store.homes.first?.lease.email == "hugo@example.com")
+    }
+
+    @Test("Création : une ligne ramène à sa question, puis on revient à la vérification")
+    func correctAnAnswer() throws {
+        let model = NewHomeModel(store: store, today: today)
+        fill(model.form)
+        model.form.input.email = "hugo@example.com"
+        model.delivery = .paper
+        for _ in 0..<4 { model.next() }
+        #expect(model.step == .check)
+        model.correct(.tenant)
+        model.back()
+        #expect(model.step == .check)
+        model.correct(.tenant)
+        model.form.tenants[0].name = ""
+        model.next()
+        #expect(model.step == .tenant)
+        model.form.tenants[0].name = "Awa Diallo"
+        model.next()
+        #expect(model.step == .check)
+        model.back()
+        #expect(model.step == .delivery)
+        model.next()
+        // Imprimées : l'adresse saisie avant de changer d'avis n'est pas gardée.
+        #expect(model.add())
+        #expect(store.homes.first?.lease.tenantNames == ["Awa Diallo"])
+        #expect(store.homes.first?.lease.email == nil)
+    }
+
+    // MARK: Première ouverture
+
+    private func onboarding(_ onFinished: @escaping () -> Void = {}) -> OnboardingModel {
+        let model = OnboardingModel(store: store, today: today, onFinished: onFinished)
+        model.next()
+        model.next()
+        model.identity.name = "Claire Vasseur"
+        model.next()
+        model.identity.address = PostalAddress(street: "8 rue du Moulin", city: "69003 Lyon")
+        model.next()
+        return model
+    }
+
+    @Test("Première ouverture : une question à la fois, l'essai n'est pas obligatoire")
+    func onboardingSteps() {
+        let model = OnboardingModel(store: store, today: today) {}
+        #expect(model.step == nil)
+        model.next()
+        #expect(model.step == .trial)
+        #expect(model.example.status == .pending)
+        model.tryReceiving()
+        #expect(model.example.isPaid)
+        model.next()
+        #expect(model.step == .name)
+        model.next()
+        #expect(model.step == .name)
+        model.identity.name = "Claire Vasseur"
+        model.next()
+        #expect(model.step == .address)
+        #expect(!model.isReady)
+        model.back()
+        model.back()
+        model.back()
+        #expect(model.step == nil)
+    }
+
+    @Test("Première ouverture : le bailleur s'enregistre à la fin, avec ou sans signature")
+    func onboardingSaves() {
+        var isFinished = false
+        let model = onboarding { isFinished = true }
+        #expect(model.step == .signature)
+        #expect(store.landlord == nil)
+        model.finish(signature: nil)
+        #expect(isFinished)
+        #expect(store.landlord?.identity.name == "Claire Vasseur")
+        #expect(store.landlord?.signature == nil)
+        onboarding().finish(signature: Data([1]))
+        #expect(store.landlord?.signature == Data([1]))
+    }
+
+    @Test("Une signature remise à plus tard est demandée avant le premier document, puis le loyer reprend")
+    func postponedSignature() throws {
+        onboarding().finish(signature: nil)
         let form = HomeFormModel(store: store, today: today)
         fill(form)
-        #expect(!form.proceed())
-        #expect(form.path == [.landlord])
-        #expect(!form.finish())
-        #expect(store.homes.isEmpty)
-        #expect(store.landlord == nil)
+        #expect(form.save())
+        let now = instant(today)
+        let model = thisMonth { now }
+        let id = try #require(store.homes.first?.id)
 
-        let landlord = try #require(form.landlordForm)
-        landlord.identity = LandlordIdentity(name: "Claire Vasseur", kind: .person, address: PostalAddress(street: "8 rue du Moulin", city: "69003 Lyon"))
-        #expect(!form.finish())
-        #expect(landlord.problems == [.missingSignature])
-        landlord.signature = Data([1])
-        #expect(form.finish())
-        #expect(store.homes.count == 1)
-        #expect(store.landlord?.signature == Data([1]))
-        #expect(HomeFormModel(store: store, today: today).landlordForm == nil)
+        model.receiveRent(id)
+        #expect(model.isSigning)
+        #expect(model.issue == nil)
+        // Annuler ne mène nulle part.
+        model.isSigning = false
+        model.signatureClosed()
+        #expect(model.issue == nil)
+
+        model.receiveRent(id)
+        try model.saveSignature(Data([1]))
+        model.isSigning = false
+        model.signatureClosed()
+        #expect(model.issue != nil)
+        #expect(store.landlord?.identity.name == "Claire Vasseur")
     }
 
     @Test("Ajouter puis retirer des locataires ; il reste toujours un champ")
@@ -97,7 +217,7 @@ struct ViewModelTests {
         form.formatAmounts()
         #expect(form.input.rentText == "650,00")
         #expect(form.input.chargesText == "abc")
-        #expect(form.monthlyTotal == nil)
+        #expect(form.input.monthlyTotal == nil)
     }
 
     // MARK: Vous
@@ -122,7 +242,7 @@ struct ViewModelTests {
         let form = HomeFormModel(store: store, today: today)
         fill(form)
         form.input.start = CivilDate(year: 2027, month: 1, day: 17)!
-        #expect(form.proceed())
+        #expect(form.save())
 
         let january = instant(today)
         #expect(thisMonth { january }.cards.map(\.amount) == [FrenchText.shortEuros(Decimal(string: "348.39")!)])
@@ -145,7 +265,7 @@ struct ViewModelTests {
         try saveLandlord()
         let form = HomeFormModel(store: store, today: today)
         fill(form)
-        #expect(form.proceed())
+        #expect(form.save())
         let settings = SettingsViewModel(
             store: store, reminders: system.reminders, lock: system.lock, entitlements: system.entitlements, today: today
         )
@@ -154,7 +274,7 @@ struct ViewModelTests {
         let edit = try #require(settings.homeForm)
         #expect(edit.input.rentText == "650,00")
         edit.input.label = "Studio"
-        #expect(edit.proceed())
+        #expect(edit.save())
         #expect(settings.homes.map(\.name) == ["Studio"])
     }
 
@@ -170,7 +290,10 @@ struct ViewModelTests {
         guard case .failed = app.state else { Issue.record("L'échec doit se voir"); return }
         isLocked = false
         app.open()
-        guard case .ready = app.state else { Issue.record("La seconde tentative doit aboutir"); return }
+        // Sans bailleur, l'app se présente d'abord.
+        guard case .welcoming(let onboarding) = app.state else { Issue.record("La seconde tentative doit aboutir"); return }
+        onboarding.finish(signature: nil)
+        guard case .ready = app.state else { Issue.record("L'app doit s'ouvrir"); return }
     }
 
     // MARK: Verrouillage

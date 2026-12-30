@@ -42,7 +42,8 @@ struct ThisMonthView: View {
         .background(Color.paper)
         // Un loyer en retard payé quitte la liste.
         .sensoryFeedback(.success, trigger: lateRents.count) { old, new in new < old }
-        .sheet(item: $model.homeForm, onDismiss: onHomeFormClosed) { HomeFormView(model: $0) }
+        .sheet(item: $model.newHome, onDismiss: onHomeFormClosed) { NewHomeView(model: $0) }
+        .sheet(isPresented: $model.isSigning, onDismiss: model.signatureClosed) { SignatureView(onSave: model.saveSignature) }
         .sheet(item: $model.issue) { IssueView(model: $0) }
         .sheet(item: $model.document) { DocumentView(model: $0) }
         .sheet(item: $model.offer, onDismiss: model.offerClosed) { OfferView(model: $0) }

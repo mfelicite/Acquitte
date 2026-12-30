@@ -1,65 +1,130 @@
 import SwiftUI
 
-/// Le bouton principal : une pilule pleine, sur toute la largeur.
-public struct FilledButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
+/// Le bouton principal : une pilule en verre teinté, sur toute la largeur.
+public struct FilledButtonStyle: PrimitiveButtonStyle {
     private let color: Color
+    private let label: Color
 
-    /// `cobalt` sur un aplat vif, `action` partout ailleurs.
-    public init(_ color: Color = .action) {
+    /// `cobalt` sur un aplat vif, `sheet` au libellé `cobalt` sur l'écran bleu d'accueil, `action` partout ailleurs.
+    public init(_ color: Color = .action, label: Color = .onAction) {
         self.color = color
+        self.label = label
     }
 
     public func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.headline)
-            .multilineTextAlignment(.center)
-            .foregroundStyle(isEnabled ? Color.onAction : Color.graphiteSoft)
-            .padding(.horizontal, 20)
-            .padding(.vertical, Spacing.s)
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .background(isEnabled ? color : Color.well, in: .rect(cornerRadius: 25))
-            .contentShape(.rect(cornerRadius: 25))
-            .opacity(configuration.isPressed ? 0.82 : 1)
+        WideGlassButton(configuration: configuration, tint: color, label: label)
     }
 }
 
-/// Le bouton secondaire : la même pilule, en bleu pâle.
-public struct SoftButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-
+/// Le bouton secondaire : le même verre, en bleu pâle.
+public struct SoftButtonStyle: PrimitiveButtonStyle {
     public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.headline)
-            .multilineTextAlignment(.center)
-            .foregroundStyle(isEnabled ? Color.ink : Color.graphiteSoft)
-            .padding(.horizontal, Spacing.s)
-            .padding(.vertical, Spacing.s)
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .background(isEnabled ? Color.inkWash : Color.well, in: .rect(cornerRadius: 25))
-            .contentShape(.rect(cornerRadius: 25))
-            .opacity(configuration.isPressed ? 0.7 : 1)
+        WideGlassButton(configuration: configuration, tint: .inkWash, label: .ink)
     }
 }
 
 /// Un bouton rond qui ne porte qu'une icône. Toujours lui donner un libellé pour VoiceOver.
-public struct RoundButtonStyle: ButtonStyle {
+public struct RoundButtonStyle: PrimitiveButtonStyle {
     private let diameter: CGFloat
+    private let color: Color
+    private let icon: Color
 
-    public init(diameter: CGFloat = 44) {
+    /// Bleu pâle pour les réglages, `action` pour « + ».
+    public init(diameter: CGFloat = 44, _ color: Color = .inkWash, icon: Color = .ink) {
         self.diameter = diameter
+        self.color = color
+        self.icon = icon
     }
 
     public func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .labelStyle(.iconOnly)
-            .font(.system(size: diameter * 0.42, weight: .medium))
-            .foregroundStyle(Color.ink)
-            .frame(width: diameter, height: diameter)
-            .background(Color.inkWash, in: .circle)
-            .contentShape(.circle)
-            .opacity(configuration.isPressed ? 0.7 : 1)
+        Button(role: configuration.role, action: configuration.trigger) {
+            configuration.label
+                .labelStyle(.iconOnly)
+                .font(.system(size: diameter * 0.42, weight: .medium))
+                .foregroundStyle(icon)
+                .frame(width: diameter, height: diameter)
+                .padding(.vertical, -SystemPadding.vertical)
+                .padding(.horizontal, -SystemPadding.round)
+        }
+        .prominentGlass(tint: color, shape: .circle)
+    }
+}
+
+private struct WideGlassButton: View {
+    @Environment(\.isEnabled) private var isEnabled
+    let configuration: PrimitiveButtonStyleConfiguration
+    let tint: Color
+    let label: Color
+
+    var body: some View {
+        Button(role: configuration.role, action: configuration.trigger) {
+            configuration.label
+                .font(.headline)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(isEnabled ? label : Color.graphiteSoft)
+                .padding(.horizontal, Spacing.s)
+                .padding(.vertical, Spacing.s)
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .padding(.vertical, -SystemPadding.vertical)
+                .padding(.horizontal, -SystemPadding.horizontal)
+        }
+        .prominentGlass(tint: isEnabled ? tint : .well, shape: .roundedRectangle(radius: 25))
+    }
+}
+
+/// Ce que le système ajoute autour du libellé d'un bouton de taille `regular`. `ButtonSizeTests` le vérifie.
+private enum SystemPadding {
+    static let vertical: CGFloat = 7
+    static let horizontal: CGFloat = 12
+    static var round: CGFloat { if #available(iOS 26, *) { 7 } else { 12 } }
+}
+
+public extension View {
+    /// Le verre d'Apple à partir d'iOS 26, le bouton plein du système avant.
+    @ViewBuilder func prominentGlass(tint: Color, shape: ButtonBorderShape = .capsule) -> some View {
+        if #available(iOS 26, *) {
+            buttonStyle(.glassProminent).buttonBorderShape(shape).controlSize(.regular).tint(tint)
+        } else {
+            buttonStyle(.borderedProminent).buttonBorderShape(shape).controlSize(.regular).tint(tint)
+        }
+    }
+
+    /// Un bouton de barre : en bleu pâle pour « Annuler », « Fermer » ou le retour, plein pour « Terminer ».
+    /// Avant iOS 26, le texte seul, comme le système.
+    @ViewBuilder func barGlass(isFilled: Bool = false) -> some View {
+        if #available(iOS 26, *) {
+            buttonStyle(BarGlassStyle(isFilled: isFilled))
+        } else {
+            self
+        }
+    }
+}
+
+@available(iOS 26, *)
+private struct BarGlassStyle: PrimitiveButtonStyle {
+    let isFilled: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        Button(role: configuration.role, action: configuration.trigger) {
+            configuration.label.foregroundStyle(isFilled ? Color.onAction : Color.ink)
+        }
+        .buttonStyle(.glassProminent)
+        .tint(isFilled ? .action : .inkWash)
+    }
+}
+
+/// Le fond bleu de l'option choisie, en verre teinté : il glisse d'une option à l'autre.
+struct SelectionGlass: View {
+    let cornerRadius: CGFloat
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius)
+        if #available(iOS 26, *) {
+            Color.clear.glassEffect(.regular.tint(.action).interactive(), in: shape)
+        } else {
+            shape.fill(Color.action)
+        }
     }
 }

@@ -15,22 +15,19 @@ struct LandlordFormView: View {
     var body: some View {
         Form {
             Section {
-                PillChoice(selection: $model.identity.kind, options: LandlordKind.allCases) { kind in
-                    switch kind {
-                    case .person: Text("Une personne")
-                    case .sci: Text("Une SCI")
-                    }
-                }
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
+                LandlordKindChoice(kind: $model.identity.kind)
             }
             Section {
-                field("Nom", text: $model.identity.name, prompt: model.identity.kind == .sci ? "Nom de la SCI" : "Prénom et nom", problem: .missingName)
-                    .textContentType(model.identity.kind == .sci ? .organizationName : .name)
-                    .textInputAutocapitalization(.words)
-                field("Adresse", text: $model.identity.address.street, prompt: "Numéro et rue", problem: .missingStreet)
+                LandlordNameRow(identity: $model.identity, problem: problemText(.missingName))
+                    .field(.missingName, $focus, next: .missingStreet)
+                TextRow(title: "Adresse", text: $model.identity.address.street, prompt: Text("Numéro et rue"), problem: problemText(.missingStreet))
                     .textContentType(.streetAddressLine1)
-                field("Ville", text: $model.identity.address.city, prompt: "Code postal et ville", problem: .missingCity)
+                    .autocorrectionDisabled()
+                    .field(.missingStreet, $focus, next: .missingCity)
+                TextRow(title: "Ville", text: $model.identity.address.city, prompt: Text("Code postal et ville"), problem: problemText(.missingCity))
+                    .autocorrectionDisabled()
+                    .focused($focus, equals: .missingCity)
+                    .submitLabel(.done)
             } header: {
                 FormHeader(Text("Bailleur"))
             } footer: {
@@ -44,7 +41,7 @@ struct LandlordFormView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Terminer", action: finish)
+                Button("Terminer", action: finish).barGlass(isFilled: true)
             }
         }
         .sheet(isPresented: $isSigning) {
@@ -67,7 +64,7 @@ struct LandlordFormView: View {
                     .accessibilityLabel("Signature enregistrée")
             } else {
                 Button("Ajouter ma signature", systemImage: "signature") { isSigning = true }
-                    .formAction(isProblem: isSignatureMissing)
+                    .formAction()
             }
         } header: {
             let layout = dynamicTypeSize.isAccessibilitySize
@@ -89,40 +86,14 @@ struct LandlordFormView: View {
                 }
             }
         } footer: {
-            if isSignatureMissing {
-                FormProblem(Text("Signez une fois pour continuer : votre signature est posée sur chaque document."))
-            } else {
-                FormFooter(Text("Elle est posée sur chaque document."))
-            }
-        }
-    }
-
-    private var isSignatureMissing: Bool { model.problems.contains(.missingSignature) }
-
-    private func field(_ title: LocalizedStringKey, text: Binding<String>, prompt: LocalizedStringKey, problem: LandlordProblem) -> some View {
-        let problemText = problemText(problem)
-        return FormRow(Text(title), problem: problemText, isField: true) {
-            TextField(title, text: text, prompt: Text(prompt).foregroundStyle(Color.graphiteSoft))
-                .focused($focus, equals: problem)
-                .frame(minHeight: 44)
-                .autocorrectionDisabled()
-                .submitLabel(problem == .missingCity ? .done : .next)
-                .onSubmit { focus = next(after: problem) }
-                .accessibilityLabel(Text(title))
-                .accessibilityHint(problemText ?? Text(verbatim: ""))
-        }
-    }
-
-    private func next(after field: LandlordProblem) -> LandlordProblem? {
-        switch field {
-        case .missingName: .missingStreet
-        case .missingStreet: .missingCity
-        case .missingCity: nil
+            FormFooter(model.signature == nil
+                ? Text("Elle vous sera demandée avant votre premier document.")
+                : Text("Elle est posée sur chaque document."))
         }
     }
 
     private func problemText(_ problem: LandlordProblem) -> Text? {
-        guard model.problems.contains(.identity(problem)) else { return nil }
+        guard model.problems.contains(problem) else { return nil }
         return switch problem {
         case .missingName: Text("Indiquez le nom du bailleur : il figure sur la quittance.")
         case .missingStreet: Text("Indiquez votre adresse : elle est obligatoire sur la quittance.")
@@ -133,6 +104,42 @@ struct LandlordFormView: View {
     private func finish() {
         focus = nil
         onDone()
-        if case .identity(let problem) = model.problems.first { focus = problem }
+        if let problem = model.problems.first { focus = problem }
+    }
+}
+
+private extension View {
+    func field(_ field: LandlordProblem, _ focus: FocusState<LandlordProblem?>.Binding, next: LandlordProblem) -> some View {
+        focused(focus, equals: field).submitLabel(.next).onSubmit { focus.wrappedValue = next }
+    }
+}
+
+/// Une personne ou une SCI.
+struct LandlordKindChoice: View {
+    @Binding var kind: LandlordKind
+
+    var body: some View {
+        PillChoice(selection: $kind, options: LandlordKind.allCases) { kind in
+            switch kind {
+            case .person: Text("Une personne")
+            case .sci: Text("Une SCI")
+            }
+        }
+        .listRowInsets(EdgeInsets())
+        .listRowBackground(Color.clear)
+    }
+}
+
+/// Le nom du bailleur.
+struct LandlordNameRow: View {
+    @Binding var identity: LandlordIdentity
+    var problem: Text?
+
+    var body: some View {
+        let isSCI = identity.kind == .sci
+        TextRow(title: "Nom", text: $identity.name, prompt: isSCI ? Text("Nom de la SCI") : Text("Prénom et nom"), problem: problem)
+            .textContentType(isSCI ? .organizationName : .name)
+            .textInputAutocapitalization(.words)
+            .autocorrectionDisabled()
     }
 }

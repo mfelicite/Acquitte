@@ -72,7 +72,7 @@ struct ConsentView: View {
             .navigationTitle("Accord du locataire")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Annuler") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Annuler") { dismiss() }.barGlass() }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 ActionBar {

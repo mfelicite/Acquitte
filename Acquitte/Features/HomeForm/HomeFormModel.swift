@@ -3,8 +3,7 @@ import AcquitteData
 import Foundation
 import Observation
 
-/// L'état de l'écran « Logement ». À la première ouverture, il est suivi de l'écran « Vous » :
-/// les deux s'enregistrent ensemble, à la fin.
+/// La saisie d'un logement et de son bail : tout l'écran « Logement » des réglages, et les réponses de `NewHomeModel`.
 @Observable
 final class HomeFormModel: Identifiable {
     struct Tenant: Identifiable {
@@ -12,19 +11,13 @@ final class HomeFormModel: Identifiable {
         var name: String
     }
 
-    enum Step: Hashable { case landlord }
-
     var input: HomeInput
     var tenants: [Tenant] {
         didSet { input.tenantNames = tenants.map(\.name) }
     }
     var saveFailed = false
-    /// `[.landlord]` quand « Vous » est ouvert.
-    var path: [Step] = []
     private var hasTriedToSave = false
 
-    /// L'écran « Vous », tant que le bailleur n'est pas enregistré.
-    let landlordForm: LandlordFormModel?
     let today: CivilDate
 
     @ObservationIgnored private let homeID: UUID?
@@ -39,10 +32,9 @@ final class HomeFormModel: Identifiable {
         self.input = input
         initialInput = input
         tenants = input.tenantNames.map(Tenant.init(name:))
-        landlordForm = store.landlord == nil ? LandlordFormModel(store: store) : nil
     }
 
-    var hasChanges: Bool { input != initialInput || landlordForm?.hasChanges == true }
+    var hasChanges: Bool { input != initialInput }
 
     /// Les problèmes à montrer : aucun avant la première tentative, puis ceux qui restent.
     var problems: [HomeProblem] { hasTriedToSave ? input.problems : [] }
@@ -67,30 +59,15 @@ final class HomeFormModel: Identifiable {
         if let charges = Money.parse(input.chargesText) { input.chargesText = HomeInput.fieldText(charges) }
     }
 
-    /// Passe à « Vous », ou enregistre si le bailleur est déjà connu. `true` si tout est enregistré.
-    func proceed() -> Bool {
+    /// `true` si tout est enregistré.
+    func save() -> Bool {
         hasTriedToSave = true
-        guard input.problems.isEmpty else { return false }
-        if landlordForm != nil {
-            path = [.landlord]
-            return false
-        }
-        return save()
-    }
-
-    /// La fin de la première ouverture : le bailleur, puis le logement.
-    func finish() -> Bool {
-        guard let landlordForm, landlordForm.save() else { return false }
-        return save(failure: { landlordForm.saveFailed = true })
-    }
-
-    private func save(failure: (() -> Void)? = nil) -> Bool {
         guard let lease = input.lease else { return false }
         do {
             try store.saveHome(id: homeID, label: input.label, address: input.address, lease: lease)
             return true
         } catch {
-            if let failure { failure() } else { saveFailed = true }
+            saveFailed = true
             return false
         }
     }

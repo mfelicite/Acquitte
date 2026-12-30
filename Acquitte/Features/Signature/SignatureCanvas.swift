@@ -26,20 +26,25 @@ struct SignatureCanvas: UIViewRepresentable {
     }
 
     func updateUIView(_ canvas: PKCanvasView, context: Context) {
-        if canvas.drawing != drawing { canvas.drawing = drawing }
+        guard canvas.drawing != drawing else { return }
+        // PencilKit annonce aussi ce changement-là : le renvoyer à SwiftUI modifierait l'état pendant l'affichage.
+        context.coordinator.isUpdating = true
+        canvas.drawing = drawing
+        context.coordinator.isUpdating = false
     }
 
     func makeCoordinator() -> Coordinator { Coordinator(drawing: $drawing) }
 
     final class Coordinator: NSObject, PKCanvasViewDelegate {
         private let drawing: Binding<PKDrawing>
+        var isUpdating = false
 
         init(drawing: Binding<PKDrawing>) {
             self.drawing = drawing
         }
 
         func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
-            drawing.wrappedValue = canvasView.drawing
+            if !isUpdating { drawing.wrappedValue = canvasView.drawing }
         }
     }
 }

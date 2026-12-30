@@ -7,14 +7,10 @@ struct HomeFormView: View {
     @Bindable var model: HomeFormModel
 
     @Environment(\.dismiss) private var dismiss
-    @FocusState private var focus: Field?
-
-    private enum Field: Hashable {
-        case label, street, city, tenant(HomeFormModel.Tenant.ID), email, rent, charges
-    }
+    @FocusState private var focus: HomeField?
 
     var body: some View {
-        NavigationStack(path: $model.path) {
+        NavigationStack {
             Form {
                 homeSection
                 tenantSection
@@ -28,20 +24,13 @@ struct HomeFormView: View {
             .sheetCancellation(hasChanges: model.hasChanges)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(model.landlordForm == nil ? "Terminer" : "Continuer", action: proceed)
+                    Button("Terminer", action: save).barGlass(isFilled: true)
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     // Le pavé numérique n'a pas de touche pour se fermer.
                     if focus == .rent || focus == .charges {
                         Spacer()
                         Button("OK") { focus = nil }
-                    }
-                }
-            }
-            .navigationDestination(for: HomeFormModel.Step.self) { _ in
-                if let landlordForm = model.landlordForm {
-                    LandlordFormView(model: landlordForm) {
-                        if model.finish() { dismiss() }
                     }
                 }
             }
@@ -65,19 +54,7 @@ struct HomeFormView: View {
 
     private var tenantSection: some View {
         Section {
-            ForEach($model.tenants) { $tenant in
-                field(
-                    "Nom", text: $tenant.name, prompt: "Prénom et nom", focus: .tenant(tenant.id),
-                    problems: tenant.id == model.tenants.first?.id ? .missingTenant : nil
-                )
-                .textInputAutocapitalization(.words)
-                .deleteDisabled(model.tenants.count == 1)
-            }
-            .onDelete { model.removeTenants(at: $0) }
-            Button("Ajouter un locataire", systemImage: "plus") {
-                focus = .tenant(model.addTenant())
-            }
-            .formAction()
+            TenantRows(model: model, focus: $focus, problem: problemText(.missingTenant), next: .email)
             field("E-mail", text: $model.input.email, prompt: "Facultatif", focus: .email, problems: .invalidEmail, .consentWithoutEmail)
                 .keyboardType(.emailAddress)
                 .textInputAutocapitalization(.never)
@@ -101,23 +78,8 @@ struct HomeFormView: View {
                 .labelsHidden()
                 .tint(.ink)
             }
-            FormRow(Text("Jour de paiement")) {
-                Picker("Jour de paiement", selection: $model.input.dueDay) {
-                    ForEach(1...31, id: \.self) { day in
-                        Text("Le \(FrenchText.dayNumber(day))").tag(day)
-                    }
-                }
-                .labelsHidden()
-                .tint(.ink)
-            }
-            if let total = model.monthlyTotal {
-                FormRow(Text("Total par mois").bold()) {
-                    Text(verbatim: total).bold().monospacedDigit()
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Total par mois")
-                .accessibilityValue(total)
-            }
+            DueDayRow(day: $model.input.dueDay)
+            if let total = model.input.monthlyTotal { AmountRow(title: Text("Total par mois"), amount: total, isTotal: true) }
         } header: {
             FormHeader(Text("Loyer"))
         }
@@ -144,69 +106,51 @@ struct HomeFormView: View {
     // MARK: Lignes
 
     private func field(
-        _ title: LocalizedStringKey, text: Binding<String>, prompt: LocalizedStringKey, focus field: Field, problems: HomeProblem?...
+        _ title: LocalizedStringKey, text: Binding<String>, prompt: LocalizedStringKey, focus field: HomeField, problems: HomeProblem...
     ) -> some View {
-        let problem = problems.compactMap(\.self).compactMap(problemText).first
-        return FormRow(Text(title), problem: problem, isField: true) {
-            TextField(title, text: text, prompt: Text(prompt).foregroundStyle(Color.graphiteSoft))
-                .focused($focus, equals: field)
-                .frame(minHeight: 44)
-                .autocorrectionDisabled(field != .label)
-                .submitLabel(.next)
-                .onSubmit { focus = next(after: field) }
-                .accessibilityLabel(Text(title))
-                .accessibilityHint(problem ?? Text(verbatim: ""))
-        }
+        TextRow(title: title, text: text, prompt: Text(prompt), problem: problems.compactMap(problemText).first)
+            .autocorrectionDisabled(field != .label)
+            .focused($focus, equals: field)
+            .submitLabel(.next)
+            .onSubmit { focus = next(after: field) }
     }
 
-    private func amountField(_ title: LocalizedStringKey, text: Binding<String>, focus field: Field, problem: HomeProblem) -> some View {
+    private func amountField(_ title: LocalizedStringKey, text: Binding<String>, focus field: HomeField, problem: HomeProblem) -> some View {
         let problem = problemText(problem)
         return FormRow(Text(title), problem: problem, isField: true) {
-            HStack(spacing: Spacing.xxs) {
-                TextField(title, text: text, prompt: Text(verbatim: "0,00").foregroundStyle(Color.graphiteSoft))
-                    .focused($focus, equals: field)
-                    .keyboardType(.decimalPad)
-                    .monospacedDigit()
-                    .frame(minHeight: 44)
-                    .accessibilityLabel(Text(title))
-                    .accessibilityHint(problem ?? Text(verbatim: ""))
-                Text(verbatim: "€").accessibilityHidden(true)
-            }
+            AmountField(title: title, text: text)
+                .accessibilityHint(problem ?? Text(verbatim: ""))
         }
+        .focused($focus, equals: field)
     }
 
     private func problemText(_ problem: HomeProblem) -> Text? {
-        guard model.problems.contains(problem) else { return nil }
-        return switch problem {
-        case .missingLabel: Text("Donnez un nom à ce logement, pour le reconnaître.")
-        case .missingStreet: Text("Indiquez l’adresse : elle figure sur la quittance.")
-        case .missingCity: Text("Indiquez le code postal et la ville.")
-        case .missingTenant: Text("Indiquez le nom du locataire.")
-        case .invalidEmail: Text("Cette adresse e-mail est incomplète. Corrigez-la ou effacez-la.")
-        case .consentWithoutEmail: Text("Indiquez l’adresse e-mail, ou retirez la date d’accord.")
-        case .invalidRent: Text("Indiquez le loyer, par exemple 650,00.")
-        case .invalidCharges: Text("Ce montant ne se lit pas. Écrivez par exemple 70,00.")
-        case .endBeforeStart: Text("La sortie est avant l’entrée. Corrigez l’une des deux dates.")
-        }
+        model.problems.contains(problem) ? problem.text : nil
     }
 
-    private func proceed() {
+    private func save() {
         focus = nil
-        if model.proceed() {
+        if model.save() {
             dismiss()
         } else if let problem = model.problems.first {
             focus = field(for: problem)
         }
     }
 
-    /// La touche « Suivant » du clavier parcourt les champs dans l'ordre du formulaire.
-    private func next(after field: Field) -> Field? {
-        let order = [.label, .street, .city] + model.tenants.map { Field.tenant($0.id) } + [.email, .rent, .charges]
-        guard let index = order.firstIndex(of: field), index + 1 < order.count else { return nil }
-        return order[index + 1]
+    /// La touche « Suivant » du clavier parcourt les champs dans l'ordre du formulaire. Les locataires ont la leur.
+    private func next(after field: HomeField) -> HomeField? {
+        switch field {
+        case .label: .street
+        case .street: .city
+        case .city: model.tenants.first.map { .tenant($0.id) }
+        case .tenant: .email
+        case .email: .rent
+        case .rent: .charges
+        case .charges: nil
+        }
     }
 
-    private func field(for problem: HomeProblem) -> Field? {
+    private func field(for problem: HomeProblem) -> HomeField? {
         switch problem {
         case .missingLabel: .label
         case .missingStreet: .street

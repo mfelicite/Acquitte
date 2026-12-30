@@ -14,7 +14,30 @@
         }
       }
     },
+    "%@ et %@ de charges, le %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ et %2$@ de charges, le %3$@"
+          }
+        }
+      }
+    },
+    "%@ et %@ de forfait, le %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ et %2$@ de forfait, le %3$@"
+          }
+        }
+      }
+    },
     "%@ par an" : {
+
+    },
+    "%@ par mois" : {
 
     },
     "%@ reçus en trop, gardés en avance" : {
@@ -79,6 +102,9 @@
     "1 document gratuit" : {
 
     },
+    "À quel nom louez-vous ?" : {
+
+    },
     "À vous pour toujours" : {
 
     },
@@ -92,6 +118,9 @@
 
     },
     "Abonnement annuel" : {
+
+    },
+    "Accord donné le" : {
 
     },
     "Accord du locataire" : {
@@ -122,6 +151,9 @@
 
     },
     "Aide au logement" : {
+
+    },
+    "Ajouter ce logement" : {
 
     },
     "Ajouter ma signature" : {
@@ -205,6 +237,9 @@
     "Ce montant ne se lit pas. Écrivez par exemple 400,00." : {
 
     },
+    "Ce nom figurera sur chaque quittance." : {
+
+    },
     "Ces informations figurent sur chaque quittance." : {
 
     },
@@ -214,7 +249,16 @@
     "Charges" : {
 
     },
+    "Choisir" : {
+
+    },
     "Code postal et ville" : {
+
+    },
+    "Commencer" : {
+
+    },
+    "Comment remettre les quittances ?" : {
 
     },
     "Conditions d’utilisation" : {
@@ -274,6 +318,9 @@
     "Donnez un nom à ce logement, pour le reconnaître." : {
 
     },
+    "Donnez-lui un nom que vous reconnaîtrez." : {
+
+    },
     "Du document" : {
 
     },
@@ -284,6 +331,12 @@
 
     },
     "Elle est posée sur chaque document." : {
+
+    },
+    "Elle figurera sous votre nom." : {
+
+    },
+    "Elle vous sera demandée avant votre premier document." : {
 
     },
     "Elles sont toujours sur votre iPhone. Déverrouillez-le, puis réessayez." : {
@@ -322,6 +375,19 @@
     "Envoyer par e-mail" : {
 
     },
+    "Essayez sur cet exemple." : {
+
+    },
+    "Étape %lld sur %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Étape %1$lld sur %2$lld"
+          }
+        }
+      }
+    },
     "Facultatif" : {
 
     },
@@ -358,6 +424,9 @@
     "imprimée le %@" : {
 
     },
+    "Imprimées" : {
+
+    },
     "Imprimer" : {
 
     },
@@ -388,6 +457,9 @@
     "Indiquez le jour où %@ ont accepté de recevoir leurs quittances par e-mail." : {
 
     },
+    "Indiquez le jour où votre locataire a accepté de recevoir ses quittances par e-mail." : {
+
+    },
     "Indiquez le loyer, par exemple 650,00." : {
 
     },
@@ -415,6 +487,9 @@
     "La quittance déjà remise ne change pas. Le nouveau document, %@, l’annule et la remplace." : {
 
     },
+    "La quittance est prête à envoyer. C’est tout." : {
+
+    },
     "La restauration n’a pas abouti" : {
 
     },
@@ -436,6 +511,9 @@
     "Le document n’est pas parti" : {
 
     },
+    "Le loyer arrive ? Appuyez." : {
+
+    },
     "Le premier et le dernier mois sont calculés au nombre de jours." : {
 
     },
@@ -451,6 +529,9 @@
     "Les achats passent par l’App Store. Acquitte sait seulement si un achat est en cours." : {
 
     },
+    "Les charges sont indiquées à part sur la quittance." : {
+
+    },
     "Les noms et les adresses ne tiennent pas sur une page. Raccourcissez-les dans Réglages." : {
 
     },
@@ -461,6 +542,12 @@
 
     },
     "Locataire" : {
+
+    },
+    "Locataire depuis le %@" : {
+
+    },
+    "Locataires depuis le %@" : {
 
     },
     "Logement" : {
@@ -482,6 +569,9 @@
 
     },
     "Loyer reçu" : {
+
+    },
+    "Loyer reçu, quittance envoyée." : {
 
     },
     "Loyers encaissés en %@" : {
@@ -586,6 +676,9 @@
     "Ouvrir le document" : {
 
     },
+    "Par e-mail" : {
+
+    },
     "partagé le %@" : {
 
     },
@@ -616,7 +709,28 @@
     "Provision" : {
 
     },
+    "Quel est le loyer ?" : {
+
+    },
+    "Quel logement louez-vous ?" : {
+
+    },
+    "Quelle est votre adresse ?" : {
+
+    },
+    "Qui est le locataire ?" : {
+
+    },
     "Quittance" : {
+
+    },
+    "Quittance prête" : {
+
+    },
+    "Quittances imprimées" : {
+
+    },
+    "Quittances par e-mail" : {
 
     },
     "Recommencer" : {
@@ -670,10 +784,19 @@
     "Retirer la date" : {
 
     },
+    "Retour" : {
+
+    },
     "S’abonner pour %@ par an" : {
 
     },
     "Sans cet accord, vous pourrez seulement imprimer ses quittances." : {
+
+    },
+    "Sans charges, le %@" : {
+
+    },
+    "Sans envoi par e-mail" : {
 
     },
     "Signature" : {
@@ -682,16 +805,22 @@
     "Signature enregistrée" : {
 
     },
+    "Signez au-dessus de la ligne" : {
+
+    },
     "Signez avec le doigt." : {
 
     },
     "Signez une fois du doigt. Votre signature sera posée sur chaque document." : {
 
     },
-    "Signez une fois pour continuer : votre signature est posée sur chaque document." : {
+    "Signez une fois, du doigt." : {
 
     },
     "Somme reçue" : {
+
+    },
+    "Son nom figurera sur chaque quittance." : {
 
     },
     "Sortie" : {
@@ -715,10 +844,19 @@
     "Total reçu" : {
 
     },
+    "Touchez une ligne pour la corriger." : {
+
+    },
+    "Tout est juste ?" : {
+
+    },
     "Tout le reste" : {
 
     },
     "Type de charges" : {
+
+    },
+    "Un appui quand le loyer arrive. La quittance de votre locataire est prête." : {
 
     },
     "Un document ne quitte l’iPhone que lorsque vous l’envoyez, l’imprimez ou le partagez." : {
@@ -784,6 +922,9 @@
     "Votre saisie est toujours à l’écran. Vérifiez l’espace libre de votre iPhone, puis réessayez." : {
 
     },
+    "Votre signature sera posée sur chaque document." : {
+
+    },
     "Vous" : {
 
     },
@@ -796,7 +937,13 @@
     "Vous allez créer une quittance de loyer. Les %@ en trop restent affichés en avance." : {
 
     },
+    "Vous imprimerez chaque quittance. Vous pourrez ajouter l’accord du locataire plus tard." : {
+
+    },
     "Vous les avez modifiés depuis ce document. Choisissez ceux de la correction." : {
+
+    },
+    "Vous pourrez changer d’avis à tout moment." : {
 
     },
     "Zone de signature" : {

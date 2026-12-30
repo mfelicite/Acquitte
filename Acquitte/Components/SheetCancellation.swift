@@ -1,3 +1,4 @@
+import AcquitteDesign
 import SwiftUI
 
 extension View {
@@ -18,23 +19,31 @@ extension View {
 }
 
 private struct SheetCancellation: ViewModifier {
-    @Environment(\.dismiss) private var dismiss
-    @State private var isConfirming = false
     let hasChanges: Bool
 
     func body(content: Content) -> some View {
         content
             .interactiveDismissDisabled(hasChanges)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Annuler") {
-                        if hasChanges { isConfirming = true } else { dismiss() }
-                    }
-                    .confirmationDialog("Abandonner votre saisie ?", isPresented: $isConfirming, titleVisibility: .visible) {
-                        Button("Abandonner", role: .destructive) { dismiss() }
-                        Button("Continuer la saisie", role: .cancel) {}
-                    }
-                }
+                ToolbarItem(placement: .cancellationAction) { CancelButton(hasChanges: hasChanges) }
             }
+    }
+}
+
+/// « Annuler ». S'il y a des modifications, il demande confirmation.
+struct CancelButton: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var isConfirming = false
+    let hasChanges: Bool
+
+    var body: some View {
+        Button("Annuler") {
+            if hasChanges { isConfirming = true } else { dismiss() }
+        }
+        .barGlass()
+        .confirmationDialog("Abandonner votre saisie ?", isPresented: $isConfirming, titleVisibility: .visible) {
+            Button("Abandonner", role: .destructive) { dismiss() }
+            Button("Continuer la saisie", role: .cancel) {}
+        }
     }
 }

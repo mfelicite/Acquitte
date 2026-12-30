@@ -7,6 +7,10 @@ import SwiftUI
 struct RentCardView: View {
     let card: ThisMonthViewModel.RentCard
     let month: String
+    /// Le temps que la feuille se referme, pour que le geste se voie.
+    let delay: Duration
+    /// Ce que dit une carte payée sans document.
+    let paidNote: Text?
     let onReceive: () -> Void
     let onOpen: (IssuedReceipt) -> Void
 
@@ -16,7 +20,12 @@ struct RentCardView: View {
     @State private var shown: ThisMonthViewModel.RentCard.Status
     @State private var celebrations = 0
 
-    init(card: ThisMonthViewModel.RentCard, month: String, onReceive: @escaping () -> Void, onOpen: @escaping (IssuedReceipt) -> Void) {
+    init(
+        card: ThisMonthViewModel.RentCard, month: String, delay: Duration = .milliseconds(400), paidNote: Text? = nil,
+        onReceive: @escaping () -> Void, onOpen: @escaping (IssuedReceipt) -> Void
+    ) {
+        self.delay = delay
+        self.paidNote = paidNote
         self.card = card
         self.month = month
         self.onReceive = onReceive
@@ -43,7 +52,7 @@ struct RentCardView: View {
     private func follow() async {
         guard shown != card.status else { return }
         let wasPaid = isPaid
-        try? await Task.sleep(for: .milliseconds(400))
+        try? await Task.sleep(for: delay)
         guard !Task.isCancelled else { return }
         withAnimation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.25)) { shown = card.status }
         if isPaid && !wasPaid {
@@ -159,7 +168,9 @@ struct RentCardView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-        case .paid, .nothingDue:
+        case .paid:
+            paidNote?.font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
+        case .nothingDue:
             EmptyView()
         }
     }

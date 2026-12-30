@@ -28,7 +28,7 @@ struct DocumentFlowTests {
         form.input.rentText = "650"
         form.input.chargesText = "70"
         form.input.start = CivilDate(year: 2026, month: 12, day: 1)!
-        #expect(form.proceed())
+        #expect(form.save())
     }
 
     private var home: Home { store.homes[0] }
@@ -189,7 +189,7 @@ struct DocumentFlowTests {
         await issue.delivery.print(try #require(issue.outgoing))
         let edit = HomeFormModel(store: store, home: home, today: day)
         edit.input.rentText = "700"
-        #expect(edit.proceed())
+        #expect(edit.save())
         #expect(main.thisMonth.cards[0].isPaid, "Un document émis garde son loyer")
 
         main.history.open(store.documents[0])
@@ -206,7 +206,7 @@ struct DocumentFlowTests {
         let entitlements = system.entitlements
         await entitlements.refresh()
         let main = main(entitlements)
-        #expect(main.showsDock)
+        #expect(main.showsAdd)
         #expect(main.history.isEmpty)
         let issue = try receive(main.thisMonth)
         await issue.delivery.print(try #require(issue.outgoing))

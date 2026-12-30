@@ -6,13 +6,8 @@ import Observation
 /// L'état de l'écran « Vous » : le bailleur et sa signature.
 @Observable
 final class LandlordFormModel: Identifiable {
-    enum Problem: Hashable {
-        case identity(LandlordProblem)
-        case missingSignature
-    }
-
     var identity: LandlordIdentity
-    /// Image PNG transparente du tracé.
+    /// Image PNG transparente du tracé. `nil` si elle a été remise à plus tard : elle est demandée avant le premier document.
     var signature: Data?
     var saveFailed = false
     private var hasTriedToSave = false
@@ -34,16 +29,12 @@ final class LandlordFormModel: Identifiable {
     var hasChanges: Bool { identity != initialIdentity || signature != initialSignature }
 
     /// Les problèmes à montrer : aucun avant la première tentative, puis ceux qui restent.
-    var problems: [Problem] { hasTriedToSave ? allProblems : [] }
-
-    private var allProblems: [Problem] {
-        identity.problems.map(Problem.identity) + (signature == nil ? [.missingSignature] : [])
-    }
+    var problems: [LandlordProblem] { hasTriedToSave ? identity.problems : [] }
 
     /// `true` si tout est enregistré.
     func save() -> Bool {
         hasTriedToSave = true
-        guard allProblems.isEmpty else { return false }
+        guard identity.problems.isEmpty else { return false }
         do {
             try store.saveLandlord(identity, newSignature: signature == initialSignature ? nil : signature)
             return true

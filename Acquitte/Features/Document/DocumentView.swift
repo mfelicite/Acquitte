@@ -28,7 +28,7 @@ struct DocumentView: View {
             .navigationTitle(model.receipt?.shortName ?? "")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Fermer") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Fermer") { dismiss() }.barGlass() }
                 if let receipt = model.receipt {
                     ToolbarItem(placement: .principal) {
                         ScreenTitle(title: receipt.shortName, subtitle: receipt.monthTitle)
@@ -42,6 +42,7 @@ struct DocumentView: View {
                                 Text("Corriger")
                             }
                         }
+                        .barGlass()
                     }
                 }
             }

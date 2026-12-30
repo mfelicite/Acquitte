@@ -41,13 +41,15 @@ final class ThisMonthViewModel {
     }
 
     private(set) var period: Period
-    var homeForm: HomeFormModel?
+    var newHome: NewHomeModel?
+    /// La signature remise à plus tard est demandée avant le premier document.
+    var isSigning = false
     var issue: IssueViewModel?
     var document: DocumentViewModel?
     var offer: OfferViewModel?
 
-    /// Ce que l'achat permettra de reprendre.
-    @ObservationIgnored private var waitingForPurchase: (() -> Void)?
+    /// Ce que la signature ou l'achat permettra de reprendre.
+    @ObservationIgnored private var waiting: (() -> Void)?
     @ObservationIgnored private let entitlements: Entitlements
     @ObservationIgnored private let store: RentalStore
     @ObservationIgnored private let services: DeliveryServices
@@ -119,14 +121,19 @@ final class ThisMonthViewModel {
     }
 
     func addHome() {
-        homeForm = HomeFormModel(store: store, today: today)
+        newHome = NewHomeModel(store: store, today: today)
     }
 
     /// Le loyer du mois affiché, ou celui d'un mois passé.
     func receiveRent(_ homeID: UUID, for latePeriod: Period? = nil, share: IssueViewModel.Share = .all) {
         guard let home = store.home(homeID), let month = store.month(latePeriod ?? period, home: home) else { return }
+        guard hasSignature else {
+            waiting = { [weak self] in self?.receiveRent(homeID, for: latePeriod, share: share) }
+            isSigning = true
+            return
+        }
         guard entitlements.canIssue(store) else {
-            waitingForPurchase = { [weak self] in self?.receiveRent(homeID, for: latePeriod, share: share) }
+            waiting = { [weak self] in self?.receiveRent(homeID, for: latePeriod, share: share) }
             offer = OfferViewModel(entitlements: entitlements, store: store) { [weak self] in self?.offer = nil }
             return
         }
@@ -137,8 +144,25 @@ final class ThisMonthViewModel {
 
     /// L'écran d'achat s'est refermé : si l'achat est fait, on reprend où l'on en était.
     func offerClosed() {
-        if entitlements.canIssue(store) { waitingForPurchase?() }
-        waitingForPurchase = nil
+        resume(if: entitlements.canIssue(store))
+    }
+
+    private var hasSignature: Bool { store.landlord?.signature != nil }
+
+    func saveSignature(_ signature: Data) throws {
+        guard let landlord = store.landlord else { return }
+        try store.saveLandlord(landlord.identity, newSignature: signature)
+    }
+
+    /// La signature s'est refermée : si elle est faite, on reprend le loyer demandé.
+    func signatureClosed() {
+        resume(if: hasSignature)
+    }
+
+    private func resume(if isAllowed: Bool) {
+        let action = waiting
+        waiting = nil
+        if isAllowed { action?() }
     }
 
     /// La réponse à un rappel. Un loyer déjà payé montre son document.
@@ -152,13 +176,14 @@ final class ThisMonthViewModel {
     }
 
     /// Une saisie, un envoi ou un achat est en cours.
-    var isBusy: Bool { homeForm?.hasChanges == true || issue?.isBusy == true || document?.isBusy == true || offer?.isWorking == true }
+    var isBusy: Bool { newHome?.hasChanges == true || isSigning || issue?.isBusy == true || document?.isBusy == true || offer?.isWorking == true }
 
     /// Referme ce qui est ouvert. `true` s'il y avait quelque chose.
     func closeSheets() -> Bool {
-        let hadSheet = homeForm != nil || issue != nil || document != nil || offer != nil
-        waitingForPurchase = nil
-        homeForm = nil
+        let hadSheet = newHome != nil || isSigning || issue != nil || document != nil || offer != nil
+        waiting = nil
+        newHome = nil
+        isSigning = false
         issue = nil
         document = nil
         offer = nil
@@ -173,7 +198,14 @@ final class ThisMonthViewModel {
 
     /// « Janvier 2027 » : le mois affiché, ou un autre.
     func title(of other: Period? = nil, locale: Locale) -> String {
-        guard let date = (other ?? period).firstDay.startDate(in: calendar) else { return "" }
+        (other ?? period).title(locale: locale, calendar: calendar)
+    }
+}
+
+extension Period {
+    /// « Janvier 2027 »
+    func title(locale: Locale, calendar: Calendar = Calendar(identifier: .gregorian)) -> String {
+        guard let date = firstDay.startDate(in: calendar) else { return "" }
         var style = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
         style = style.month(.wide).year()
         let text = date.formatted(style)

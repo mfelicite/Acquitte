@@ -26,7 +26,8 @@ private struct RootView: View {
     let model: AppModel
 
     var body: some View {
-        content
+        ZStack { content }
+            .animation(.smooth(duration: 0.48), value: model.isWelcoming)
             .onAppear {
                 model.curtain.start()
                 #if DEBUG
@@ -42,6 +43,8 @@ private struct RootView: View {
             Color.paper
                 .ignoresSafeArea()
                 .onAppear { model.open() }
+        case .welcoming(let onboarding):
+            OnboardingView(model: onboarding)
         case .ready(let main):
             MainView(model: main)
         case .failed:

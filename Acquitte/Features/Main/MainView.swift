@@ -21,7 +21,7 @@ struct MainView: View {
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if model.showsDock { dock }
+            dock
         }
         .background(Color.paper)
         .sheet(item: $model.settings) { SettingsView(model: $0) }
@@ -43,9 +43,9 @@ struct MainView: View {
                 }
             }
             Spacer(minLength: 0)
-            if model.tab == .thisMonth {
+            if model.showsAdd {
                 Button("Ajouter un logement", systemImage: "plus", action: model.thisMonth.addHome)
-                    .buttonStyle(RoundButtonStyle(diameter: 62))
+                    .buttonStyle(RoundButtonStyle(diameter: 62, .action, icon: .onAction))
                     .transition(.scale(scale: 0.5).combined(with: .opacity))
             }
         }

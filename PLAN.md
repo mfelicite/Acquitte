@@ -52,6 +52,8 @@ Dans `AcquitteCore`, des types valeur : `CivilDate`, `Period`, `LeaseTerms`, `Am
 5. **Finitions.** Rappels, widget, Face ID, achats, accessibilité, mode tournage.
 6. **Publication.** Fiche App Store, captures, notes pour la validation, icône.
 
+Ajoutés après la phase 5, à la demande de Matthieu : la première ouverture, la création d'un logement en cinq questions et les boutons en verre.
+
 À la fin de chaque phase : compilation sans avertissement, tests, capture, résumé, puis accord de Matthieu.
 
 ## Risques

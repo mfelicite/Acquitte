@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Le bas d'un écran : un filet, puis les boutons, toujours visibles.
 struct ActionBar<Content: View>: View {
+    var hasRule = true
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -12,7 +13,7 @@ struct ActionBar<Content: View>: View {
             .frame(maxWidth: 600)
             .frame(maxWidth: .infinity)
             .background(Color.paper)
-            .overlay(alignment: .top) { Color.rule.frame(height: 1) }
+            .overlay(alignment: .top) { if hasRule { Color.rule.frame(height: 1) } }
             // Au-delà, les boutons cacheraient l'écran.
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
