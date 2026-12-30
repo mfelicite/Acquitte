@@ -27,6 +27,11 @@ public struct PostalAddress: Codable, Hashable, Sendable {
     public var cityName: String {
         city.trimmed.replacing(#/^\d{5}\s*/#, with: "")
     }
+
+    /// La même, sans espaces autour.
+    public var cleaned: PostalAddress {
+        PostalAddress(street: street.trimmed, city: city.trimmed)
+    }
 }
 
 /// Le bailleur tel qu'il figure sur les documents.
@@ -46,5 +51,26 @@ public struct LandlordIdentity: Codable, Hashable, Sendable {
         let name = name.trimmed
         guard kind == .sci, !name.isEmpty, !name.lowercased().hasPrefix("sci ") else { return name }
         return "SCI \(name)"
+    }
+}
+
+/// Ce qu'il faut corriger avant d'enregistrer le bailleur. Son nom et son adresse
+/// figurent obligatoirement sur chaque document.
+public enum LandlordProblem: Hashable, Sendable, CaseIterable {
+    case missingName
+    case missingStreet
+    case missingCity
+}
+
+public extension LandlordIdentity {
+    /// Les problèmes, dans l'ordre du formulaire. Vide si tout est bon.
+    var problems: [LandlordProblem] {
+        LandlordProblem.allCases.filter { problem in
+            switch problem {
+            case .missingName: name.trimmed.isEmpty
+            case .missingStreet: address.street.trimmed.isEmpty
+            case .missingCity: address.cityName.isEmpty
+            }
+        }
     }
 }
