@@ -24,6 +24,26 @@ public struct FilledButtonStyle: ButtonStyle {
     }
 }
 
+/// Le bouton secondaire : la même pilule, en bleu pâle.
+public struct SoftButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline)
+            .multilineTextAlignment(.center)
+            .foregroundStyle(isEnabled ? Color.ink : Color.graphiteSoft)
+            .padding(.horizontal, Spacing.s)
+            .padding(.vertical, Spacing.s)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background(isEnabled ? Color.inkWash : Color.well, in: .rect(cornerRadius: 25))
+            .contentShape(.rect(cornerRadius: 25))
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
 /// Un bouton rond qui ne porte qu'une icône. Toujours lui donner un libellé pour VoiceOver.
 public struct RoundButtonStyle: ButtonStyle {
     private let diameter: CGFloat

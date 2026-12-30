@@ -1,7 +1,7 @@
 import Foundation
 
 /// Tout ce qu'il faut pour rédiger un document.
-public struct ReceiptRequest: Hashable, Sendable {
+public struct ReceiptRequest: Hashable, Sendable, Codable {
     public var number: String
     public var issuedOn: CivilDate
     public var landlord: LandlordIdentity
@@ -73,6 +73,8 @@ public struct ReceiptContent: Codable, Hashable, Sendable {
     public let landlordAddressLines: [String]
     public let tenantNames: [String]
     public let propertyAddressLines: [String]
+    /// « Je soussigné(e), Claire Vasseur, déclare avoir reçu… », sur la quittance seulement.
+    public let attestation: String?
     public let amountLines: [AmountLine]
     /// « Soit sept cent vingt euros. »
     public let amountInWords: String
@@ -135,6 +137,9 @@ public enum ReceiptBuilder {
             landlordAddressLines: request.landlord.address.lines,
             tenantNames: tenants,
             propertyAddressLines: request.propertyAddress.lines,
+            attestation: kind == .rentReceipt
+                ? attestation(landlord: request.landlord, name: landlordName, tenants: tenants, due: due)
+                : nil,
             amountLines: lines,
             amountInWords: amountInWords,
             paymentText: paymentText(request.payments, tenantCount: tenants.count),
@@ -143,6 +148,24 @@ public enum ReceiptBuilder {
                 ? "Cette quittance annule les reçus partiels remis pour la même période."
                 : nil
         )
+    }
+
+    /// La phrase demandée par Matthieu en plus de la spécification (décision n° 30). Pour l'enlever,
+    /// il suffit de laisser `attestation` à `nil`.
+    ///
+    /// « dus par » reste vrai quand une partie vient de l'aide au logement.
+    private static func attestation(landlord: LandlordIdentity, name: String, tenants: [String], due: AmountDue) -> String {
+        let isPlural = landlord.kind == .person && name.contains(" et ")
+        let subject = switch (landlord.kind, isPlural) {
+        case (.sci, _): "La \(name) déclare"
+        case (.person, false): "Je soussigné(e), \(name), déclare"
+        case (.person, true): "Nous soussigné(e)s, \(name), déclarons"
+        }
+        let object = due.charges > 0 ? "du loyer et des charges dus" : "du loyer dû"
+        let period = FrenchText.range(from: due.firstDay, to: due.lastDay)
+        return "\(subject) avoir reçu la somme de \(FrenchText.euros(due.total)) en paiement \(object) par "
+            + "\(FrenchText.list(tenants)) pour la période \(period), et "
+            + "\(tenants.count > 1 ? "leur" : "lui") en \(isPlural ? "donnons" : "donne") quittance."
     }
 
     private static func replacementText(_ replaced: ReplacedDocument) -> String {

@@ -98,7 +98,7 @@ public struct HomeInput: Hashable, Sendable {
     }
 
     /// Contrôle volontairement simple : le vrai contrôle est fait par Mail à l'envoi.
-    private static func looksLikeEmail(_ value: String) -> Bool {
+    static func looksLikeEmail(_ value: String) -> Bool {
         value.wholeMatch(of: #/[^@\s]+@[^@\s]+\.[^@\s.]+/#) != nil
     }
 }

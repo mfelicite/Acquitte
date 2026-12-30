@@ -7,7 +7,7 @@ import Observation
 final class AppModel {
     enum State {
         case opening
-        case ready(ThisMonthViewModel)
+        case ready(MainModel)
         case failed
     }
 
@@ -22,7 +22,7 @@ final class AppModel {
     func open() {
         if case .ready = state { return }
         do {
-            state = .ready(ThisMonthViewModel(store: try makeStore()))
+            state = .ready(MainModel(store: try makeStore()))
         } catch {
             state = .failed
         }

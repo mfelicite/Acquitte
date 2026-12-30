@@ -22,8 +22,8 @@ private struct RootView: View {
             Color.paper
                 .ignoresSafeArea()
                 .onAppear { model.open() }
-        case .ready(let thisMonth):
-            ThisMonthView(model: thisMonth)
+        case .ready(let main):
+            MainView(model: main)
         case .failed:
             ContentUnavailableView {
                 Label("Vos données ne s’ouvrent pas", systemImage: "lock.iphone")

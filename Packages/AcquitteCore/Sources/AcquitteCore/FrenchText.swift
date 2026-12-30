@@ -28,6 +28,11 @@ public enum FrenchText {
         "\(day(date.day)) \(period(date.period))"
     }
 
+    /// « 1er janvier », « 5 janvier »
+    public static func dayAndMonth(_ date: CivilDate) -> String {
+        "\(day(date.day)) \(month(date.period))"
+    }
+
     /// « 1er sept. 2025 », pour les lignes de formulaire.
     public static func shortDate(_ date: CivilDate) -> String {
         let months = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]

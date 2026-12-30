@@ -34,7 +34,7 @@ struct ReceiptPDFTests {
 
         let text = squeezed(try #require(page.string))
         let expected = [content.title, content.number, content.periodText, content.landlordName, content.amountInWords, content.paymentText, content.placeAndDate]
-            + [content.replacementText, content.cancellationText].compactMap(\.self)
+            + [content.replacementText, content.attestation, content.cancellationText].compactMap(\.self)
             + content.landlordAddressLines + content.tenantNames + content.propertyAddressLines
             + content.amountLines.flatMap { [$0.label, $0.amount] }
         for string in expected {
@@ -61,9 +61,9 @@ struct ReceiptPDFTests {
     func scale() throws {
         let image = try #require(UIImage(data: Samples.signature))
         for content in [try Samples.full(), try Samples.partial(), try Samples.correction()] {
-            #expect(ReceiptPDF.fittingScale(for: ReceiptSheet(content: content, signature: image)) == 1)
+            #expect(A4Page.fittingScale(for: ReceiptSheet(content: content, signature: image)) == 1)
         }
-        let longest = try #require(ReceiptPDF.fittingScale(for: ReceiptSheet(content: Samples.longest(), signature: image)))
+        let longest = try #require(A4Page.fittingScale(for: ReceiptSheet(content: Samples.longest(), signature: image)))
         #expect(longest >= 0.75)
     }
 
@@ -76,6 +76,27 @@ struct ReceiptPDFTests {
         #expect(throws: ReceiptPDFError.tooLong) { try ReceiptPDF.data(for: endless, signature: Samples.signature) }
         let full = try Samples.full()
         #expect(throws: ReceiptPDFError.unreadableSignature) { try ReceiptPDF.data(for: full, signature: Data([1])) }
+    }
+
+    @Test("Récapitulatif : douze mois et le total sur une page")
+    func summary() throws {
+        let terms = LeaseTerms(rent: 1_650, charges: 170, chargesKind: .provision, dueDay: 5, start: day(2025, 9, 1))
+        let home = Home(
+            id: UUID(), label: "Studio des Lilas", address: PostalAddress(street: "12 rue des Lilas", city: "69007 Lyon"),
+            lease: LeaseDetails(tenantNames: ["Hugo Lemaire"], email: nil, emailConsentOn: nil, terms: terms)
+        )
+        let summary = AnnualSummary(year: 2027, home: home, landlordName: "Claire Vasseur", lastPeriod: day(2027, 12, 1).period) { period in
+            RentMonth(period: period, terms: terms, payments: [PaymentEntry(amount: 1_820, receivedOn: period.dueDate(dueDay: 5), source: .tenant)], document: nil)
+        }
+        let pdf = try SummaryPDF.data(for: summary)
+        let document = try #require(PDFDocument(data: pdf))
+        #expect(document.pageCount == 1)
+        let text = squeezed(try #require(document.page(at: 0)?.string))
+        for string in ["Loyers encaissés en 2027", "Studio des Lilas", "janvier", "décembre", FrenchText.euros(21_840)] {
+            #expect(text.contains(squeezed(string)), "\(string)")
+        }
+        let ink = try #require(inkBounds(pdf))
+        #expect(ink.minX >= 45 && ink.maxX <= ReceiptPDF.pageSize.width - 45)
     }
 
     /// Le PDF coupe les lignes et remplace les espaces insécables : seules les lettres comptent.

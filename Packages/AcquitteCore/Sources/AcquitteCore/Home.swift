@@ -22,11 +22,18 @@ public struct Home: Hashable, Sendable, Identifiable {
     public var label: String
     public var address: PostalAddress
     public var lease: LeaseDetails
+    /// Le mois où le logement a été ajouté. L'app ne sait pas si les mois d'avant ont été payés.
+    public var trackedSince: Period?
 
-    public init(id: UUID, label: String, address: PostalAddress, lease: LeaseDetails) {
+    public init(id: UUID, label: String, address: PostalAddress, lease: LeaseDetails, trackedSince: Period? = nil) {
         self.id = id
         self.label = label
         self.address = address
         self.lease = lease
+        self.trackedSince = trackedSince
+    }
+
+    public var delivery: DeliveryOptions {
+        DeliveryOptions(tenantEmail: lease.email, emailConsentOn: lease.emailConsentOn)
     }
 }

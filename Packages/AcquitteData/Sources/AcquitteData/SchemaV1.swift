@@ -106,6 +106,8 @@ enum SchemaV1: VersionedSchema {
     /// Un document émis. Il ne change plus jamais : une correction crée un nouveau document.
     @Model
     final class IssuedDocument {
+        var id: UUID = UUID()
+        var createdAt: Date = Date.distantPast
         /// `rentReceipt` ou `partialPaymentReceipt`.
         var kindRaw: String = "rentReceipt"
         var number: String = ""
@@ -113,15 +115,20 @@ enum SchemaV1: VersionedSchema {
         var issuedOnKey: Int = 0
         /// Identifiant du `ProtectedBlob` qui contient le PDF.
         var pdfBlobID: UUID?
-        var sentOn: Date?
+        /// La dernière remise : `emailed`, `drafted`, `printed` ou `shared`, et son jour civil.
+        var deliveryRaw: String?
+        var deliveredOnKey: Int?
         /// Numéro du document annulé et remplacé par celui-ci.
         var replacesNumber: String?
-        /// Instantané JSON du contenu, figé à l'émission.
+        /// Instantané JSON (`DocumentSnapshot`), figé à l'émission.
         var snapshot: Data?
 
         var lease: Lease?
 
-        init() {}
+        init(id: UUID, createdAt: Date) {
+            self.id = id
+            self.createdAt = createdAt
+        }
     }
 
     /// Données sensibles (signature, PDF), rangées dans le magasin protégé.
@@ -145,9 +152,3 @@ typealias Lease = SchemaV1.Lease
 typealias Payment = SchemaV1.Payment
 typealias IssuedDocument = SchemaV1.IssuedDocument
 typealias ProtectedBlob = SchemaV1.ProtectedBlob
-
-/// Plan de migration, prêt à recevoir `SchemaV2`.
-enum AcquitteMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self] }
-    static var stages: [MigrationStage] { [] }
-}

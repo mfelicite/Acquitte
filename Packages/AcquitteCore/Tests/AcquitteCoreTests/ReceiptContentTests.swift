@@ -47,6 +47,7 @@ struct ReceiptContentTests {
             landlordAddressLines: ["8 rue du Moulin", "69003 Lyon"],
             tenantNames: ["Hugo Lemaire"],
             propertyAddressLines: ["12 rue des Lilas", "69007 Lyon"],
+            attestation: "Je soussigné(e), Claire Vasseur, déclare avoir reçu la somme de 720,00\u{00A0}€ en paiement du loyer et des charges dus par Hugo Lemaire pour la période du 1er au 31 janvier 2027, et lui en donne quittance.",
             amountLines: [
                 AmountLine(label: "Loyer hors charges", amount: "650,00\u{00A0}€"),
                 AmountLine(label: "Provision pour charges", amount: "70,00\u{00A0}€"),
@@ -68,6 +69,20 @@ struct ReceiptContentTests {
         #expect(content.amountLines.last?.amount == "320,00\u{00A0}€")
         #expect(content.amountInWords == "Somme reçue en lettres : quatre cents euros.")
         #expect(content.cancellationText == nil)
+        #expect(content.attestation == nil)
+    }
+
+    @Test("La phrase d'attestation s'accorde avec le bailleur, les locataires et les charges")
+    func attestation() throws {
+        var terms = standardTerms()
+        terms.charges = 0
+        let sci = LandlordIdentity(name: "Les Tilleuls", kind: .sci, address: claire.address)
+        let company = try ReceiptBuilder.content(for: request([paid(65_000)], terms: terms, tenants: ["Awa Diallo", "Thomas Nguyen"], landlord: sci))
+        #expect(company.attestation == "La SCI Les Tilleuls déclare avoir reçu la somme de 650,00\u{00A0}€ en paiement du loyer dû par Awa Diallo et Thomas Nguyen pour la période du 1er au 31 janvier 2027, et leur en donne quittance.")
+        let couple = LandlordIdentity(name: "Claire et Paul Vasseur", kind: .person, address: claire.address)
+        let text = try #require(ReceiptBuilder.content(for: request([paid(72_000)], landlord: couple)).attestation)
+        #expect(text.hasPrefix("Nous soussigné(e)s, Claire et Paul Vasseur, déclarons avoir reçu"))
+        #expect(text.hasSuffix("et lui en donnons quittance."))
     }
 
     @Test("Un centime manquant : toujours un reçu partiel")

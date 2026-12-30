@@ -3,11 +3,8 @@ import AcquitteDesign
 import SwiftUI
 
 /// Une quittance ou un reçu, tel que dessiné : une feuille A4 de 420 points de large.
-/// `ReceiptPDF` l'agrandit aux dimensions réelles.
+/// `A4Page` l'agrandit aux dimensions réelles.
 struct ReceiptSheet: View {
-    static let size = CGSize(width: 420, height: 594)
-    static let margins = EdgeInsets(top: 38, leading: 36, bottom: 30, trailing: 36)
-
     let content: ReceiptContent
     let signature: UIImage
 
@@ -22,7 +19,10 @@ struct ReceiptSheet: View {
             }
             parties
                 .padding(.top, 22)
-                .padding(.bottom, 32)
+                .padding(.bottom, content.attestation == nil ? 32 : 18)
+            if let attestation = content.attestation {
+                paragraph(attestation).padding(.bottom, 18)
+            }
             amounts
             paragraph(content.amountInWords)
             paragraph(content.paymentText)
@@ -83,7 +83,8 @@ struct ReceiptSheet: View {
         HStack(alignment: .top, spacing: 16) {
             Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
             VStack(alignment: .leading, spacing: 4) {
-                paragraph(content.placeAndDate)
+                // Si la ligne est trop longue, elle se coupe après la ville, jamais dans la date.
+                paragraph(placeAndDate)
                 Image(uiImage: signature)
                     .resizable()
                     .scaledToFit()
@@ -91,6 +92,12 @@ struct ReceiptSheet: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    private var placeAndDate: String {
+        guard let comma = content.placeAndDate.lastIndex(of: ",") else { return content.placeAndDate }
+        let date = content.placeAndDate[content.placeAndDate.index(after: comma)...].dropFirst()
+        return content.placeAndDate[...comma] + " " + date.replacing(" ", with: "\u{A0}")
     }
 
     /// Du texte de 11 points sur des lignes de 16.

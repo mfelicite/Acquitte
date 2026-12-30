@@ -11,6 +11,8 @@ struct DateRow: View {
     /// Affiché sans date. `nil` si la date est obligatoire.
     var emptyText: LocalizedStringKey?
     var problem: Text?
+    /// Le dernier jour possible, s'il y en a un.
+    var latest: CivilDate?
 
     @State private var isOpen = false
     private let calendar = Calendar(identifier: .gregorian)
@@ -34,7 +36,7 @@ struct DateRow: View {
         .accessibilityValue(valueText)
         .accessibilityHint(problem ?? Text(isOpen ? "Ferme le calendrier" : "Ouvre le calendrier"))
         if isOpen {
-            DatePicker(title, selection: instant, displayedComponents: .date)
+            DatePicker(title, selection: instant, in: ...(latest?.startDate(in: calendar) ?? .distantFuture), displayedComponents: .date)
                 .datePickerStyle(.graphical)
                 .listRowBackground(Color.card)
             if emptyText != nil {

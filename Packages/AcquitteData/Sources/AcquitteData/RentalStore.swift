@@ -10,6 +10,19 @@ public struct LandlordRecord: Hashable, Sendable {
     public let signature: Data?
 }
 
+/// Ce qui fige un document : son contenu, et ce qui a servi à le rédiger.
+struct DocumentSnapshot: Codable {
+    let request: ReceiptRequest
+    let content: ReceiptContent
+}
+
+public enum RentalStoreError: Error {
+    case unknownHome
+    case unknownDocument
+    /// Un document porte déjà ce numéro.
+    case numberTaken
+}
+
 /// Tout ce que l'app sait des logements et du bailleur. Les ViewModels lisent ses propriétés,
 /// qui se mettent à jour après chaque enregistrement.
 @MainActor
@@ -18,6 +31,14 @@ public final class RentalStore {
     /// Les logements, dans l'ordre où ils ont été ajoutés.
     public private(set) var homes: [Home] = []
     public private(set) var landlord: LandlordRecord?
+    /// Tous les documents émis, du plus récent au plus ancien.
+    public private(set) var documents: [IssuedReceipt] = []
+    private var payments: [PaymentKey: [PaymentEntry]] = [:]
+
+    private struct PaymentKey: Hashable {
+        let homeID: UUID
+        let period: Period
+    }
 
     @ObservationIgnored private let context: ModelContext
 
@@ -64,6 +85,76 @@ public final class RentalStore {
         }
     }
 
+    /// L'accord du locataire pour recevoir ses documents par e-mail.
+    public func saveEmailConsent(homeID: UUID, email: String, on date: CivilDate) throws {
+        try commit {
+            guard let lease = try property(homeID)?.latestLease else { throw RentalStoreError.unknownHome }
+            lease.email = email
+            lease.emailConsentOnKey = date.key
+        }
+    }
+
+    /// Enregistre un document et les versements qu'il atteste, ensemble ou pas du tout.
+    /// `request.payments` contient tous les versements du mois : ils remplacent ceux qui étaient enregistrés.
+    @discardableResult
+    public func issue(
+        homeID: UUID, request: ReceiptRequest, content: ReceiptContent, pdf: Data, delivery: DocumentDelivery?, now: Date = .now
+    ) throws -> IssuedReceipt.ID {
+        let id = UUID()
+        let period = request.due.period
+        try commit {
+            guard let lease = try property(homeID)?.latestLease else { throw RentalStoreError.unknownHome }
+            guard !documents.contains(where: { $0.number == content.number }) else { throw RentalStoreError.numberTaken }
+
+            for old in lease.payments ?? [] where old.periodKey == period.key { context.delete(old) }
+            for entry in request.payments {
+                let payment = Payment(
+                    periodKey: period.key, amountCents: Money.cents(entry.amount),
+                    receivedOnKey: entry.receivedOn.key, sourceRaw: entry.source.rawValue
+                )
+                context.insert(payment)
+                payment.lease = lease
+            }
+
+            let blob = ProtectedBlob(id: UUID(), data: pdf)
+            context.insert(blob)
+            let document = IssuedDocument(id: id, createdAt: now)
+            context.insert(document)
+            document.kindRaw = content.kind.rawValue
+            document.number = content.number
+            document.periodKey = period.key
+            document.issuedOnKey = request.issuedOn.key
+            document.replacesNumber = request.replaces?.number
+            document.snapshot = try JSONEncoder().encode(DocumentSnapshot(request: request, content: content))
+            document.pdfBlobID = blob.id
+            document.delivery = delivery
+            document.lease = lease
+        }
+        return id
+    }
+
+    /// Note une nouvelle remise. Le document lui-même ne change pas.
+    public func recordDelivery(_ delivery: DocumentDelivery, documentID: IssuedReceipt.ID) throws {
+        try commit {
+            guard let document = try document(documentID) else { throw RentalStoreError.unknownDocument }
+            document.delivery = delivery
+        }
+    }
+
+    /// Le PDF tel qu'il a été émis.
+    public func pdf(documentID: IssuedReceipt.ID) throws -> Data? {
+        try document(documentID)?.pdfBlobID.flatMap(blob)?.data
+    }
+
+    /// Le loyer d'un logement pour un mois, ou `nil` si rien n'est dû.
+    public func month(_ period: Period, home: Home) -> RentMonth? {
+        RentMonth(
+            period: period, terms: home.lease.terms,
+            payments: payments[PaymentKey(homeID: home.id, period: period)] ?? [],
+            document: documents.current(homeID: home.id, period: period)
+        )
+    }
+
     // MARK: Lecture
 
     private func reload() throws {
@@ -74,7 +165,8 @@ public final class RentalStore {
                     id: property.id,
                     label: property.label,
                     address: PostalAddress(street: property.street, city: property.city),
-                    lease: $0
+                    lease: $0,
+                    trackedSince: CivilDate(property.createdAt, calendar: Calendar(identifier: .gregorian)).period
                 )
             }
         }
@@ -88,6 +180,12 @@ public final class RentalStore {
                 signature: try landlord.signatureBlobID.flatMap(blob)?.data
             )
         }
+        documents = try context.fetch(FetchDescriptor<IssuedDocument>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))
+            .compactMap(\.receipt)
+        payments = try context.fetch(FetchDescriptor<Payment>()).reduce(into: [:]) { result, payment in
+            guard let homeID = payment.lease?.property?.id, let period = Period(key: payment.periodKey), let entry = payment.entry else { return }
+            result[PaymentKey(homeID: homeID, period: period), default: []].append(entry)
+        }
     }
 
     /// Sans contrainte d'unicité, deux appareils peuvent créer chacun un bailleur :
@@ -100,6 +198,10 @@ public final class RentalStore {
 
     private func property(_ id: UUID) throws -> Property? {
         try context.fetch(FetchDescriptor<Property>(predicate: #Predicate { $0.id == id })).first
+    }
+
+    private func document(_ id: UUID) throws -> IssuedDocument? {
+        try context.fetch(FetchDescriptor<IssuedDocument>(predicate: #Predicate { $0.id == id })).first
     }
 
     private func blob(_ id: UUID) throws -> ProtectedBlob? {
@@ -158,5 +260,36 @@ extension Lease {
             startKey = newValue.terms.start.key
             endKey = newValue.terms.end?.key
         }
+    }
+}
+
+extension Payment {
+    /// `nil` si la date de réception est illisible.
+    var entry: PaymentEntry? {
+        CivilDate(key: receivedOnKey).map {
+            PaymentEntry(amount: Money.fromCents(amountCents), receivedOn: $0, source: PaymentSource(rawValue: sourceRaw) ?? .tenant)
+        }
+    }
+}
+
+extension IssuedDocument {
+    var delivery: DocumentDelivery? {
+        get {
+            guard let method = deliveryRaw.flatMap(DeliveryMethod.init), let day = deliveredOnKey.flatMap(CivilDate.init(key:)) else { return nil }
+            return DocumentDelivery(method: method, on: day)
+        }
+        set {
+            deliveryRaw = newValue?.method.rawValue
+            deliveredOnKey = newValue?.on.key
+        }
+    }
+
+    /// `nil` si l'instantané n'est pas lisible, ou si le bail a disparu.
+    var receipt: IssuedReceipt? {
+        guard let homeID = lease?.property?.id,
+              let snapshot = snapshot.flatMap({ try? JSONDecoder().decode(DocumentSnapshot.self, from: $0) }) else { return nil }
+        return IssuedReceipt(
+            id: id, homeID: homeID, request: snapshot.request, content: snapshot.content, delivery: delivery, createdAt: createdAt
+        )
     }
 }

@@ -18,7 +18,11 @@ public enum StorageLocation: Sendable {
 /// - `Protected/Protected.store` : signature et PDF, dans un dossier en `FileProtectionType.complete`,
 ///   dont les fichiers héritent.
 ///
-/// La synchronisation iCloud s'activera ici, avec l'identifiant du conteneur une fois confirmé.
+/// La synchronisation iCloud s'activera ici, avec la capacité du projet.
+///
+/// Tant que l'app n'est pas publiée, la version 1 du schéma peut encore gagner des champs : SwiftData
+/// met alors la base à jour tout seul. Après la publication, chaque changement passera par un
+/// `SchemaV2` et un plan de migration.
 enum Persistence {
     static func makeContainer(_ location: StorageLocation) throws -> ModelContainer {
         let mainSchema = Schema(SchemaV1.mainModels)
@@ -37,7 +41,6 @@ enum Persistence {
         }
         return try ModelContainer(
             for: Schema(versionedSchema: SchemaV1.self),
-            migrationPlan: AcquitteMigrationPlan.self,
             configurations: configurations
         )
 

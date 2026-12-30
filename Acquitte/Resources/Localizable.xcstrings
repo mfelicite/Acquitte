@@ -4,16 +4,85 @@
     "" : {
 
     },
+    "%@ : accord donné le %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ : accord donné le %2$@"
+          }
+        }
+      }
+    },
+    "%@ reçus en trop, gardés en avance" : {
+
+    },
+    "%@ reçus sur %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ reçus sur %2$@"
+          }
+        }
+      }
+    },
+    "%@, %lld loyers sur %lld reçus" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$lld loyers sur %3$lld reçus"
+          }
+        }
+      }
+    },
+    "%@, 1 loyer sur %lld reçu" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, 1 loyer sur %2$lld reçu"
+          }
+        }
+      }
+    },
+    "%lld mois payé sur %lld, %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld mois payé sur %2$lld, %3$@"
+          }
+        }
+      }
+    },
+    "%lld mois payés sur %lld, %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld mois payés sur %2$lld, %3$@"
+          }
+        }
+      }
+    },
     "Abandonner" : {
 
     },
     "Abandonner votre saisie ?" : {
 
     },
+    "Accord du locataire" : {
+
+    },
     "Accord pour l’e-mail" : {
 
     },
     "Adresse" : {
+
+    },
+    "Aide au logement" : {
 
     },
     "Ajouter ma signature" : {
@@ -28,16 +97,31 @@
     "Ajouter un logement" : {
 
     },
+    "Ajouter un versement" : {
+
+    },
     "Ajouter vos coordonnées" : {
 
     },
     "Ajoutez votre logement une fois. Ensuite, chaque quittance prend dix secondes." : {
 
     },
+    "Année" : {
+
+    },
+    "Annulé et remplacé par %@" : {
+
+    },
     "Annuler" : {
 
     },
+    "Aperçu" : {
+
+    },
     "Aucun" : {
+
+    },
+    "Aucun document cette année-là." : {
 
     },
     "Aucun loyer ce mois-ci" : {
@@ -52,10 +136,19 @@
     "Bailleur" : {
 
     },
+    "Ce document ne s’ouvre pas" : {
+
+    },
+    "Ce mois" : {
+
+    },
     "Ce mois-ci" : {
 
     },
     "Ce montant ne se lit pas. Écrivez par exemple 70,00." : {
+
+    },
+    "Ce montant ne se lit pas. Écrivez par exemple 400,00." : {
 
     },
     "Ces informations figurent sur chaque quittance." : {
@@ -76,7 +169,46 @@
     "Continuer la saisie" : {
 
     },
+    "Corriger" : {
+
+    },
+    "créé le %@" : {
+
+    },
+    "créée le %@" : {
+
+    },
+    "Créer la nouvelle quittance" : {
+
+    },
+    "Créer le nouveau reçu partiel" : {
+
+    },
+    "CSV" : {
+
+    },
+    "D’aujourd’hui" : {
+
+    },
+    "Date de l’accord" : {
+
+    },
+    "De l’aide au logement" : {
+
+    },
+    "Déverrouillez votre iPhone, puis rouvrez-le." : {
+
+    },
+    "Documents" : {
+
+    },
     "Donnez un nom à ce logement, pour le reconnaître." : {
+
+    },
+    "Du document" : {
+
+    },
+    "Du locataire" : {
 
     },
     "E-mail" : {
@@ -88,7 +220,13 @@
     "Elles sont toujours sur votre iPhone. Déverrouillez-le, puis réessayez." : {
 
     },
+    "en %@" : {
+
+    },
     "En attente" : {
+
+    },
+    "En entier" : {
 
     },
     "Enregistrement impossible" : {
@@ -97,7 +235,19 @@
     "Enregistrer" : {
 
     },
+    "Enregistrer l’accord" : {
+
+    },
     "Entrée" : {
+
+    },
+    "envoyé le %@" : {
+
+    },
+    "envoyée le %@" : {
+
+    },
+    "Envoyer par e-mail" : {
 
     },
     "Facultatif" : {
@@ -112,13 +262,43 @@
     "Forfait" : {
 
     },
+    "Historique" : {
+
+    },
+    "Il manque votre nom ou votre signature. Complétez-les dans Réglages." : {
+
+    },
+    "imprimé le %@" : {
+
+    },
+    "imprimée le %@" : {
+
+    },
+    "Imprimer" : {
+
+    },
+    "Indiquer la date" : {
+
+    },
     "Indiquez l’adresse : elle figure sur la quittance." : {
+
+    },
+    "Indiquez l’adresse e-mail complète du locataire." : {
 
     },
     "Indiquez l’adresse e-mail, ou retirez la date d’accord." : {
 
     },
+    "Indiquez la date de cet accord pour envoyer les documents par e-mail. Vous pouvez déjà les imprimer." : {
+
+    },
+    "Indiquez la somme reçue." : {
+
+    },
     "Indiquez le code postal et la ville." : {
+
+    },
+    "Indiquez le jour où %@ a accepté de recevoir ses quittances par e-mail." : {
 
     },
     "Indiquez le loyer, par exemple 650,00." : {
@@ -136,13 +316,40 @@
     "Jour de paiement" : {
 
     },
+    "L’envoi par e-mail attend l’accord de %@" : {
+
+    },
+    "La quittance déjà remise ne change pas. Le nouveau document, %@, l’annule et la remplace." : {
+
+    },
     "La sortie est avant l’entrée. Corrigez l’une des deux dates." : {
 
     },
     "Le %@" : {
 
     },
+    "Le document est parti, mais il n’est pas enregistré" : {
+
+    },
+    "Le document n’a pas pu être préparé. Réessayez." : {
+
+    },
+    "Le document n’est pas parti" : {
+
+    },
     "Le premier et le dernier mois sont calculés au nombre de jours." : {
+
+    },
+    "Le récapitulatif n’a pas pu être préparé" : {
+
+    },
+    "Le reçu déjà remis ne change pas. Le nouveau document, %@, l’annule et le remplace." : {
+
+    },
+    "Les %@ en trop restent affichés en avance." : {
+
+    },
+    "Les noms et les adresses ne tiennent pas sur une page. Raccourcissez-les dans Réglages." : {
 
     },
     "Locataire" : {
@@ -157,7 +364,54 @@
     "Loyer" : {
 
     },
+    "Loyer %@" : {
+
+    },
+    "Loyer et charges" : {
+
+    },
     "Loyer hors charges" : {
+
+    },
+    "Loyer reçu" : {
+
+    },
+    "Loyers encaissés en %@" : {
+
+    },
+    "mis en brouillon le %@" : {
+
+    },
+    "mise en brouillon le %@" : {
+
+    },
+    "Modifiez ce qui est faux. Rien ne change sur le document déjà remis." : {
+
+    },
+    "N° %@, %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "N° %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "N° %@, remplacé" : {
+
+    },
+    "N° %@, remplace %@, %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "N° %1$@, remplace %2$@, %3$@"
+          }
+        }
+      }
+    },
+    "N° %@, remplacée" : {
 
     },
     "Nom" : {
@@ -169,6 +423,9 @@
     "Nom, adresse et signature" : {
 
     },
+    "Noms, adresses et loyer" : {
+
+    },
     "Numéro et rue" : {
 
     },
@@ -178,16 +435,61 @@
     "Ouvre le calendrier" : {
 
     },
+    "Ouvrir" : {
+
+    },
+    "Ouvrir le document" : {
+
+    },
+    "partagé le %@" : {
+
+    },
+    "partagée le %@" : {
+
+    },
+    "Partager" : {
+
+    },
+    "Partager le récapitulatif en PDF" : {
+
+    },
+    "Partager le récapitulatif pour un tableur, en CSV" : {
+
+    },
+    "PDF" : {
+
+    },
     "Prénom et nom" : {
 
     },
     "Provision" : {
 
     },
+    "Quittance" : {
+
+    },
     "Recommencer" : {
 
     },
+    "Reçu" : {
+
+    },
+    "Reçu en partie" : {
+
+    },
+    "Reçu le" : {
+
+    },
+    "Reçu le %@" : {
+
+    },
+    "Reçu partiel" : {
+
+    },
     "Réessayer" : {
+
+    },
+    "Réessayez, ou imprimez-le." : {
 
     },
     "Refaire" : {
@@ -197,6 +499,15 @@
 
     },
     "Réglages" : {
+
+    },
+    "Renvoyer par e-mail" : {
+
+    },
+    "Reste dû" : {
+
+    },
+    "Reste dû pour %@" : {
 
     },
     "Retirer la date" : {
@@ -220,6 +531,9 @@
     "Signez une fois pour continuer : votre signature est posée sur chaque document." : {
 
     },
+    "Somme reçue" : {
+
+    },
     "Sortie" : {
 
     },
@@ -232,10 +546,22 @@
     "Textes vérifiés en décembre 2026. Acquitte ne remplace pas un conseil juridique." : {
 
     },
+    "Total atteint : vous allez créer une quittance de loyer." : {
+
+    },
     "Total par mois" : {
 
     },
+    "Total reçu" : {
+
+    },
+    "Tout le reste" : {
+
+    },
     "Type de charges" : {
+
+    },
+    "Une partie" : {
 
     },
     "Une personne" : {
@@ -244,16 +570,40 @@
     "Une SCI" : {
 
     },
+    "Vérifiez l’espace libre de votre iPhone, puis réessayez." : {
+
+    },
+    "Versé par" : {
+
+    },
     "Ville" : {
 
     },
+    "Voir en grand" : {
+
+    },
     "Vos données ne s’ouvrent pas" : {
+
+    },
+    "Vos quittances apparaîtront ici dès la première." : {
 
     },
     "Votre saisie est toujours à l’écran. Vérifiez l’espace libre de votre iPhone, puis réessayez." : {
 
     },
     "Vous" : {
+
+    },
+    "Vous allez créer un reçu de paiement partiel." : {
+
+    },
+    "Vous allez créer une quittance de loyer." : {
+
+    },
+    "Vous allez créer une quittance de loyer. Les %@ en trop restent affichés en avance." : {
+
+    },
+    "Vous les avez modifiés depuis ce document. Choisissez ceux de la correction." : {
 
     },
     "Zone de signature" : {

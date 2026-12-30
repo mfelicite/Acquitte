@@ -70,6 +70,89 @@ struct RentalStoreTests {
         #expect(store.landlord?.signature == Data([2]))
     }
 
+    // MARK: Documents
+
+    private func day(_ month: Int, _ day: Int) -> CivilDate { CivilDate(year: 2027, month: month, day: day)! }
+
+    private func request(_ store: RentalStore, _ number: String, _ payments: [(Decimal, CivilDate)], replaces: ReplacedDocument? = nil) throws -> (ReceiptRequest, ReceiptContent) {
+        let home = try #require(store.homes.first)
+        let request = ReceiptRequest(
+            number: number, issuedOn: try #require(payments.last).1, landlord: claire(), tenantNames: home.lease.tenantNames,
+            propertyAddress: home.address, chargesKind: .flatRate,
+            due: try #require(store.month(day(1, 1).period, home: home)).due,
+            payments: payments.map { PaymentEntry(amount: $0.0, receivedOn: $0.1, source: .tenant) }, replaces: replaces
+        )
+        return (request, try ReceiptBuilder.content(for: request))
+    }
+
+    @Test("Un document, ses versements et son PDF sont relus à l'identique après fermeture")
+    func documentsPersist() throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let expected: [IssuedReceipt]
+        do {
+            let store = try RentalStore(.directory(folder))
+            try store.saveHome(id: nil, label: "Studio", address: address, lease: lease())
+            let (partial, partialContent) = try request(store, "2027-01-001", [(400, day(1, 5))])
+            try store.issue(homeID: store.homes[0].id, request: partial, content: partialContent, pdf: Data([1]), delivery: DocumentDelivery(method: .printed, on: day(1, 5)))
+            #expect(store.month(day(1, 1).period, home: store.homes[0])?.settlement.status == .partial)
+            let (full, fullContent) = try request(store, "2027-01-002", [(400, day(1, 5)), (Decimal(string: "320.55")!, day(1, 12))])
+            try store.issue(homeID: store.homes[0].id, request: full, content: fullContent, pdf: Data([2]), delivery: nil)
+            expected = store.documents
+        }
+        let store = try RentalStore(.directory(folder))
+        #expect(store.documents == expected)
+        #expect(store.documents.map(\.number) == ["2027-01-002", "2027-01-001"])
+        #expect(try store.documents.map { try store.pdf(documentID: $0.id) } == [Data([2]), Data([1])])
+        let month = try #require(store.month(day(1, 1).period, home: store.homes[0]))
+        #expect(month.settlement.status == .paid)
+        #expect(month.payments.map(\.receivedOn) == [day(1, 5), day(1, 12)])
+        #expect(month.document?.number == "2027-01-002")
+
+        try store.recordDelivery(DocumentDelivery(method: .emailed, on: day(1, 13)), documentID: store.documents[0].id)
+        #expect(store.documents[0].delivery == DocumentDelivery(method: .emailed, on: day(1, 13)))
+        #expect(store.documents[0].content == expected[0].content)
+    }
+
+    @Test("Un numéro déjà pris est refusé, sans toucher aux versements")
+    func numberTaken() throws {
+        let store = try RentalStore(.memory)
+        try store.saveHome(id: nil, label: "Studio", address: address, lease: lease())
+        let id = store.homes[0].id
+        let (first, content) = try request(store, "2027-01-001", [(400, day(1, 5))])
+        try store.issue(homeID: id, request: first, content: content, pdf: Data([1]), delivery: nil)
+        let (second, other) = try request(store, "2027-01-001", [(500, day(1, 5))])
+        #expect(throws: RentalStoreError.numberTaken) {
+            try store.issue(homeID: id, request: second, content: other, pdf: Data([1]), delivery: nil)
+        }
+        #expect(store.documents.count == 1)
+        #expect(store.month(day(1, 1).period, home: store.homes[0])?.settlement.received == 400)
+    }
+
+    @Test("Changer le loyer ne change aucun document émis, ni le mois qu'il atteste")
+    func rentChange() throws {
+        let store = try RentalStore(.memory)
+        try store.saveHome(id: nil, label: "Studio", address: address, lease: lease())
+        let (full, content) = try request(store, "2027-01-001", [(Decimal(string: "720.55")!, day(1, 5))])
+        try store.issue(homeID: store.homes[0].id, request: full, content: content, pdf: Data([1]), delivery: nil)
+        try store.saveHome(id: store.homes[0].id, label: "Studio", address: address, lease: lease(rent: 800))
+        #expect(store.documents[0].content == content)
+        #expect(store.month(day(1, 1).period, home: store.homes[0])?.settlement.status == .paid)
+        #expect(store.month(day(2, 1).period, home: store.homes[0])?.due.rent == 800)
+    }
+
+    @Test("L'accord pour l'e-mail s'enregistre sans toucher au reste du bail")
+    func consent() throws {
+        let store = try RentalStore(.memory)
+        try store.saveHome(id: nil, label: "Studio", address: address, lease: lease())
+        try store.saveEmailConsent(homeID: store.homes[0].id, email: "nouveau@example.fr", on: day(1, 5))
+        var expected = try lease()
+        expected.email = "nouveau@example.fr"
+        expected.emailConsentOn = day(1, 5)
+        #expect(store.homes[0].lease == expected)
+        #expect(store.homes[0].delivery.canEmail)
+    }
+
     @Test("Schéma compatible avec CloudKit : tout est optionnel ou a une valeur par défaut, rien d'unique")
     func cloudKitCompatible() {
         for entity in Schema(versionedSchema: SchemaV1.self).entities {

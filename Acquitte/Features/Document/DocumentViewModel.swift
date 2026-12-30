@@ -1,0 +1,69 @@
+import AcquitteCore
+import AcquitteData
+import Foundation
+import Observation
+
+/// L'état d'un document émis : on le relit, on le renvoie, on le corrige.
+@Observable
+final class DocumentViewModel: Identifiable {
+    private(set) var documentID: IssuedReceipt.ID
+    private(set) var pdf: Data?
+    var consent: ConsentModel?
+    var correction: CorrectionViewModel?
+    var saveFailed = false
+    @ObservationIgnored private(set) lazy var delivery = DeliveryModel(services: services) { [weak self] in self?.delivered($0) }
+
+    @ObservationIgnored private let store: RentalStore
+    @ObservationIgnored private let today: CivilDate
+    @ObservationIgnored private let services: DeliveryServices
+
+    init(store: RentalStore, documentID: IssuedReceipt.ID, today: CivilDate, services: DeliveryServices) {
+        self.store = store
+        self.documentID = documentID
+        self.today = today
+        self.services = services
+        pdf = try? store.pdf(documentID: documentID)
+    }
+
+    var receipt: IssuedReceipt? { store.documents.first { $0.id == documentID } }
+    private var home: Home? { receipt.flatMap { store.home($0.homeID) } }
+
+    /// Le numéro du document qui l'annule et le remplace.
+    var replacedBy: String? { receipt.flatMap(store.documents.replacement(of:))?.number }
+
+    /// Seul le document en vigueur du mois se corrige.
+    var canCorrect: Bool {
+        guard let receipt else { return false }
+        return store.documents.current(homeID: receipt.homeID, period: receipt.period)?.id == documentID
+    }
+
+    var canEmail: Bool { home?.delivery.canEmail == true }
+    var tenants: String { FrenchText.list(home?.lease.tenantNames ?? []) }
+
+    var outgoing: OutgoingDocument? {
+        guard let receipt, let pdf else { return nil }
+        return OutgoingDocument(content: receipt.content, period: receipt.period, pdf: pdf, recipient: canEmail ? home?.lease.email : nil)
+    }
+
+    func askForConsent() {
+        consent = home.map { ConsentModel(store: store, home: $0, today: today) }
+    }
+
+    func correct() {
+        guard canCorrect, let receipt, let home else { return }
+        correction = CorrectionViewModel(store: store, home: home, original: receipt, today: today) { [weak self] newID in
+            guard let self else { return }
+            documentID = newID
+            pdf = try? store.pdf(documentID: newID)
+            correction = nil
+        }
+    }
+
+    private func delivered(_ method: DeliveryMethod) {
+        do {
+            try store.recordDelivery(DocumentDelivery(method: method, on: today), documentID: documentID)
+        } catch {
+            saveFailed = true
+        }
+    }
+}
