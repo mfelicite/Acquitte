@@ -223,4 +223,37 @@ struct DocumentFlowTests {
         #expect(main.history.share?.url.pathExtension == "csv")
         main.history.shareFinished()
     }
+
+    // MARK: Mois précédents
+
+    @Test("Un mois passé reste sous le mois en cours jusqu'à ce qu'il soit payé en entier")
+    func lateRent() async throws {
+        let added = CivilDate(year: 2026, month: 11, day: 20)!.startDate(in: calendar)!
+        try store.saveHome(
+            id: nil, label: "Maison Bellevue", address: PostalAddress(street: "3 chemin des Vignes", city: "69004 Lyon"),
+            lease: home.lease, now: added
+        )
+        let house = try #require(store.homes.first { $0.label == "Maison Bellevue" })
+        let thisMonth = main().thisMonth
+        func late() -> [ThisMonthViewModel.LateRent] { thisMonth.lateRents.filter { $0.id.homeID == house.id } }
+        let december = Period(year: 2026, month: 12)!
+        #expect(late().map(\.id.period) == [december])
+        #expect(late()[0].remaining == FrenchText.shortEuros(720))
+
+        thisMonth.receiveRent(house.id, for: december)
+        let part = try #require(thisMonth.issue)
+        #expect(part.title == "Loyer de décembre 2026")
+        part.share = .part
+        part.amountText = "400"
+        await part.delivery.print(try #require(part.outgoing))
+        #expect(late().map(\.remaining) == [FrenchText.shortEuros(320)])
+        #expect(late()[0].isPartial)
+
+        thisMonth.receiveRent(house.id, for: december)
+        let rest = try #require(thisMonth.issue)
+        await rest.delivery.print(try #require(rest.outgoing))
+        #expect(late().isEmpty)
+        #expect(store.documents.map(\.number).sorted() == ["2026-12-001", "2026-12-002"])
+        #expect(thisMonth.cards.first { $0.id == house.id }?.status == .pending)
+    }
 }

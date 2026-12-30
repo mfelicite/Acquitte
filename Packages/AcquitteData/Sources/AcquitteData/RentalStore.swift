@@ -49,9 +49,9 @@ public final class RentalStore {
     }
 
     /// Ajoute un logement, ou modifie celui qui porte cet identifiant.
-    public func saveHome(id: UUID?, label: String, address: PostalAddress, lease details: LeaseDetails) throws {
+    public func saveHome(id: UUID?, label: String, address: PostalAddress, lease details: LeaseDetails, now: Date = .now) throws {
         try commit {
-            let property = try id.flatMap(property) ?? Property(id: UUID(), createdAt: .now)
+            let property = try id.flatMap(property) ?? Property(id: UUID(), createdAt: now)
             context.insert(property)
             property.label = label.trimmingCharacters(in: .whitespacesAndNewlines)
             property.street = address.cleaned.street

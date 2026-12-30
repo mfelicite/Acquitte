@@ -170,10 +170,3 @@ struct HistoryView: View {
         }
     }
 }
-
-private extension View {
-    func groupSurface() -> some View {
-        background(Color.card, in: .rect(cornerRadius: Radius.card))
-            .overlay { RoundedRectangle(cornerRadius: Radius.card).stroke(Color.rule) }
-    }
-}

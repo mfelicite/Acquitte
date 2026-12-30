@@ -11,6 +11,7 @@ struct ThisMonthView: View {
 
     var body: some View {
         let cards = model.cards
+        let lateRents = model.lateRents
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.l) {
                 ScreenHeader(title: "Ce mois-ci", subtitle: subtitle, onSettings: onSettings)
@@ -25,6 +26,7 @@ struct ThisMonthView: View {
                         }
                         .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                     }
+                    if !lateRents.isEmpty { late(lateRents) }
                 }
             }
             .padding(.horizontal, Spacing.m)
@@ -32,9 +34,12 @@ struct ThisMonthView: View {
             .frame(maxWidth: 600)
             .frame(maxWidth: .infinity)
             .animation(.smooth(duration: 0.42), value: cards.map(\.id))
+            .animation(.smooth(duration: 0.42), value: lateRents.map(\.id))
         }
         .hidesContentUnderClock()
         .background(Color.paper)
+        // Un loyer en retard payé quitte la liste.
+        .sensoryFeedback(.success, trigger: lateRents.count) { old, new in new < old }
         .sheet(item: $model.homeForm) { HomeFormView(model: $0) }
         .sheet(item: $model.issue) { IssueView(model: $0) }
         .sheet(item: $model.document) { DocumentView(model: $0) }
@@ -48,6 +53,25 @@ struct ThisMonthView: View {
         case 0: Text(verbatim: month)
         case 1: Text("\(month), 1 loyer sur \(progress.due) reçu")
         default: Text("\(month), \(progress.paid) loyers sur \(progress.due) reçus")
+        }
+    }
+
+    private func late(_ rents: [ThisMonthViewModel.LateRent]) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text("Mois précédents")
+                .font(.headline)
+                .foregroundStyle(Color.graphite)
+                .padding(.horizontal, Spacing.m)
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) {
+                ForEach(rents) { rent in
+                    if rent.id != rents.first?.id { Divider().overlay(Color.rule).padding(.leading, Spacing.m) }
+                    LateRentRow(rent: rent, month: model.title(of: rent.id.period, locale: locale)) {
+                        model.receiveRent(rent.id.homeID, for: rent.id.period)
+                    }
+                }
+            }
+            .groupSurface()
         }
     }
 

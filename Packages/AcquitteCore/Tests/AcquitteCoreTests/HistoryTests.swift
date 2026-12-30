@@ -48,6 +48,16 @@ struct HistoryTests {
         #expect(all.replacement(of: second) == nil)
     }
 
+    @Test("Trois documents gratuits ; une correction ne compte pas")
+    func freeAllowance() throws {
+        let payment = [paid(72_000, on: day(2027, 1, 5))]
+        #expect(FreeAllowance.remaining(after: []) == 3)
+        var issued = [try receipt("2027-01-001", payment), try receipt("2027-01-002", payment, replaces: "2027-01-001")]
+        #expect(FreeAllowance.remaining(after: issued) == 2)
+        issued += try ["2027-02-001", "2027-03-001", "2027-04-001"].map { try receipt($0, payment) }
+        #expect(FreeAllowance.remaining(after: issued) == 0)
+    }
+
     @Test("Changer le loyer ne rouvre pas un mois déjà attesté")
     func frozenDue() throws {
         var terms = standardTerms()

@@ -52,3 +52,7 @@ Choix faits sans demander, parce que la solution la plus simple suffit. Chacun p
 39. **Schéma.** Des champs ont été ajoutés sans migration, puisque l'app n'est pas publiée. Après la publication, tout changement passera par `SchemaV2`.
 40. **Une vue PDF neuve par document.** Changer le document d'une `PDFView` affichée figeait l'app après une correction.
 41. **Copies d'une carte haute.** En très grand texte, elles pivotent moins, pour ne pas sortir de l'écran.
+
+## Phase 5
+
+42. **Mois précédents.** Un loyer passé, dû en tout ou en partie, reste sur l'accueil sous le mois en cours, du plus ancien au plus récent, jusqu'à ce qu'il soit payé en entier. Ce sont des lignes et non des cartes, pour rester court quand il y en a plusieurs. On ne remonte pas avant l'ajout du logement. Le décompte « 1 loyer sur 2 reçu » ne porte que sur le mois en cours.

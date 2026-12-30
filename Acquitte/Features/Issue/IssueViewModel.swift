@@ -57,8 +57,12 @@ final class IssueViewModel: Identifiable {
 
     // MARK: Ce que montre l'écran
 
-    /// « Loyer de janvier »
-    var title: String { String(localized: "Loyer \(FrenchText.ofMonth(month.due.period))") }
+    /// « Loyer de janvier », « Loyer de décembre 2026 » pour une autre année que celle en cours.
+    var title: String {
+        let period = month.due.period
+        let year = period.year == today.year ? "" : " \(period.year)"
+        return String(localized: "Loyer \(FrenchText.ofMonth(period) + year)")
+    }
     var previousPayments: [PaymentEntry] { month.payments }
     var hasPreviousPayments: Bool { !month.payments.isEmpty }
     var remainingBefore: Decimal { month.settlement.remaining }

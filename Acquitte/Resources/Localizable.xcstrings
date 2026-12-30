@@ -238,6 +238,9 @@
     "Enregistrer" : {
 
     },
+    "Enregistrer ce qui a été reçu" : {
+
+    },
     "Enregistrer l’accord" : {
 
     },
@@ -392,6 +395,9 @@
 
     },
     "Modifiez ce qui est faux. Rien ne change sur le document déjà remis." : {
+
+    },
+    "Mois précédents" : {
 
     },
     "N° %@, %@" : {

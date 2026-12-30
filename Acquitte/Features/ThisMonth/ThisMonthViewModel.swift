@@ -26,6 +26,20 @@ final class ThisMonthViewModel {
         var isPaid: Bool { if case .paid = status { true } else { false } }
     }
 
+    /// Le loyer d'un mois passé, encore dû en tout ou en partie.
+    struct LateRent: Identifiable, Equatable {
+        struct ID: Hashable {
+            let homeID: UUID
+            let period: Period
+        }
+
+        let id: ID
+        let name: String
+        /// Ce qui reste à recevoir : « 720 € ».
+        let remaining: String
+        let isPartial: Bool
+    }
+
     private(set) var period: Period
     var homeForm: HomeFormModel?
     var issue: IssueViewModel?
@@ -62,6 +76,21 @@ final class ThisMonthViewModel {
         }
     }
 
+    /// Les loyers des mois passés, le plus ancien d'abord.
+    var lateRents: [LateRent] {
+        store.homes.flatMap { home in
+            home.lateRents(before: period) { store.month($0, home: home) }.map { rent in
+                LateRent(
+                    id: .init(homeID: home.id, period: rent.due.period),
+                    name: home.label,
+                    remaining: FrenchText.shortEuros(rent.settlement.remaining),
+                    isPartial: rent.settlement.status == .partial
+                )
+            }
+        }
+        .sorted { $0.id.period < $1.id.period }
+    }
+
     private func status(of month: RentMonth?) -> RentCard.Status {
         guard let month else { return .nothingDue }
         let settlement = month.settlement
@@ -90,8 +119,9 @@ final class ThisMonthViewModel {
         homeForm = HomeFormModel(store: store, today: today)
     }
 
-    func receiveRent(_ homeID: UUID) {
-        guard let home = store.home(homeID), let month = store.month(period, home: home) else { return }
+    /// Le loyer du mois affiché, ou celui d'un mois passé.
+    func receiveRent(_ homeID: UUID, for latePeriod: Period? = nil) {
+        guard let home = store.home(homeID), let month = store.month(latePeriod ?? period, home: home) else { return }
         issue = IssueViewModel(store: store, home: home, month: month, today: today, services: services) { [weak self] in
             self?.issue = nil
         }
@@ -103,9 +133,9 @@ final class ThisMonthViewModel {
 
     private var today: CivilDate { CivilDate(now(), calendar: calendar) }
 
-    /// « Janvier 2027 »
-    func title(locale: Locale) -> String {
-        guard let date = period.firstDay.startDate(in: calendar) else { return "" }
+    /// « Janvier 2027 » : le mois affiché, ou un autre.
+    func title(of other: Period? = nil, locale: Locale) -> String {
+        guard let date = (other ?? period).firstDay.startDate(in: calendar) else { return "" }
         var style = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
         style = style.month(.wide).year()
         let text = date.formatted(style)
