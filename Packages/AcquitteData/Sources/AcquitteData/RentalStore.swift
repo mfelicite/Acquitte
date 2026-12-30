@@ -1,4 +1,5 @@
 import AcquitteCore
+import CoreData
 import Foundation
 import Observation
 import SwiftData
@@ -24,30 +25,80 @@ public enum RentalStoreError: Error {
 }
 
 /// Tout ce que l'app sait des logements et du bailleur. Les ViewModels lisent ses propriétés,
-/// qui se mettent à jour après chaque enregistrement.
+/// qui se mettent à jour après chaque enregistrement, et quand iCloud apporte des changements.
 @MainActor
 @Observable
 public final class RentalStore {
     /// Les logements, dans l'ordre où ils ont été ajoutés.
-    public private(set) var homes: [Home] = []
-    public private(set) var landlord: LandlordRecord?
+    public var homes: [Home] { contents.homes }
+    public var landlord: LandlordRecord? { contents.landlord }
     /// Tous les documents émis, du plus récent au plus ancien.
-    public private(set) var documents: [IssuedReceipt] = []
-    /// Augmente à chaque enregistrement : un signal pour ce qui se recalcule, comme les rappels.
+    public var documents: [IssuedReceipt] { contents.documents }
+    /// Augmente à chaque enregistrement et à chaque changement venu d'iCloud : un signal pour ce qui se recalcule, comme les rappels.
     public private(set) var revision = 0
-    private var payments: [PaymentKey: [PaymentEntry]] = [:]
+    private var contents = Contents()
+
+    /// Ce qui est lu en base, d'un seul tenant pour savoir si quelque chose a changé.
+    private struct Contents: Equatable {
+        var homes: [Home] = []
+        var landlord: LandlordRecord?
+        var documents: [IssuedReceipt] = []
+        var payments: [PaymentKey: [PaymentEntry]] = [:]
+        /// Les PDF et signatures présents : ils peuvent arriver d'iCloud après le document qui les cite.
+        var blobs: Set<UUID> = []
+    }
 
     private struct PaymentKey: Hashable {
         let homeID: UUID
         let period: Period
     }
 
-    @ObservationIgnored private let context: ModelContext
+    @ObservationIgnored private let container: ModelContainer
+    @ObservationIgnored private var context: ModelContext
+    /// Écrit une fois dans `init`, lu une fois dans `deinit`.
+    @ObservationIgnored private nonisolated(unsafe) var remoteChanges: (any NSObjectProtocol)?
+    @ObservationIgnored private var pendingRefresh: Task<Void, Never>?
 
     public init(_ location: StorageLocation) throws {
-        context = ModelContext(try Persistence.makeContainer(location))
+        container = try Persistence.makeContainer(location)
+        context = Self.makeContext(container)
+        // Avant la première lecture, pour ne manquer aucune annonce. Elles arrivent sur un fil quelconque.
+        remoteChanges = NotificationCenter.default.addObserver(
+            forName: .NSPersistentStoreRemoteChange, object: nil, queue: nil
+        ) { [weak self] _ in
+            Task { @MainActor in self?.refreshSoon() }
+        }
+        contents = try read()
+    }
+
+    deinit {
+        if let remoteChanges { NotificationCenter.default.removeObserver(remoteChanges) }
+    }
+
+    private static func makeContext(_ container: ModelContainer) -> ModelContext {
+        let context = ModelContext(container)
         context.autosaveEnabled = false
-        try reload()
+        return context
+    }
+
+    /// Relit la base, qu'iCloud a pu modifier. Si elle est illisible (iPhone verrouillé),
+    /// ce qui est affiché reste, et la prochaine lecture rattrapera.
+    public func refresh() {
+        // Un contexte neuf : l'ancien garderait les valeurs qu'il a déjà lues.
+        context = Self.makeContext(container)
+        guard let latest = try? read(), latest != contents else { return }
+        contents = latest
+        revision += 1
+    }
+
+    /// Les annonces arrivent par rafales : une seule relecture pour toutes.
+    private func refreshSoon() {
+        guard pendingRefresh == nil else { return }
+        pendingRefresh = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(300))
+            self?.pendingRefresh = nil
+            self?.refresh()
+        }
     }
 
     /// Ajoute un logement, ou modifie celui qui porte cet identifiant.
@@ -71,7 +122,7 @@ public final class RentalStore {
     /// Enregistre le bailleur. Sans nouvelle signature, celle qui existe est gardée.
     public func saveLandlord(_ identity: LandlordIdentity, newSignature: Data? = nil) throws {
         try commit {
-            let landlord = try currentLandlord() ?? Landlord()
+            let landlord = try landlords().first ?? Landlord()
             context.insert(landlord)
             landlord.name = identity.name.trimmingCharacters(in: .whitespacesAndNewlines)
             landlord.kindRaw = identity.kind.rawValue
@@ -143,17 +194,21 @@ public final class RentalStore {
         }
     }
 
-    /// Le PDF tel qu'il a été émis.
+    /// Le PDF tel qu'il a été émis. `nil` tant qu'il n'est pas arrivé d'iCloud.
     public func pdf(documentID: IssuedReceipt.ID) throws -> Data? {
         try document(documentID)?.pdfBlobID.flatMap(blob)?.data
     }
 
     /// Le loyer d'un logement pour un mois, ou `nil` si rien n'est dû.
+    ///
+    /// Les versements sont ceux qu'atteste le document en vigueur. Deux appareils hors ligne peuvent
+    /// enregistrer chacun les leurs : les additionner compterait le même loyer deux fois.
     public func month(_ period: Period, home: Home) -> RentMonth? {
-        RentMonth(
+        let document = documents.current(homeID: home.id, period: period)
+        return RentMonth(
             period: period, terms: home.lease.terms,
-            payments: payments[PaymentKey(homeID: home.id, period: period)] ?? [],
-            document: documents.current(homeID: home.id, period: period)
+            payments: document?.request.payments ?? contents.payments[PaymentKey(homeID: home.id, period: period)] ?? [],
+            document: document
         )
     }
 
@@ -165,9 +220,10 @@ public final class RentalStore {
 
     // MARK: Lecture
 
-    private func reload() throws {
+    private func read() throws -> Contents {
+        var contents = Contents()
         let properties = try context.fetch(FetchDescriptor<Property>(sortBy: [SortDescriptor(\.createdAt)]))
-        homes = properties.compactMap { property in
+        contents.homes = properties.compactMap { property in
             property.latestLease?.details.map {
                 Home(
                     id: property.id,
@@ -178,30 +234,36 @@ public final class RentalStore {
                 )
             }
         }
-        landlord = try currentLandlord().map { landlord in
+        let landlords = try landlords()
+        contents.landlord = try landlords.first.map { landlord in
             LandlordRecord(
                 identity: LandlordIdentity(
                     name: landlord.name,
                     kind: LandlordKind(rawValue: landlord.kindRaw) ?? .person,
                     address: PostalAddress(street: landlord.street, city: landlord.city)
                 ),
-                signature: try landlord.signatureBlobID.flatMap(blob)?.data
+                // Un second bailleur créé sans signature sur un autre iPhone ne fait pas perdre celle qui existe.
+                signature: try landlords.lazy.compactMap(\.signatureBlobID).first.flatMap(blob)?.data
             )
         }
-        documents = try context.fetch(FetchDescriptor<IssuedDocument>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))
+        contents.documents = try context.fetch(FetchDescriptor<IssuedDocument>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))
             .compactMap(\.receipt)
-        payments = try context.fetch(FetchDescriptor<Payment>()).reduce(into: [:]) { result, payment in
+        // Un ordre stable, pour que deux lectures identiques soient égales.
+        let payments = try context.fetch(FetchDescriptor<Payment>(sortBy: [
+            SortDescriptor(\.receivedOnKey), SortDescriptor(\.sourceRaw), SortDescriptor(\.amountCents)
+        ]))
+        contents.payments = payments.reduce(into: [:]) { result, payment in
             guard let homeID = payment.lease?.property?.id, let period = Period(key: payment.periodKey), let entry = payment.entry else { return }
             result[PaymentKey(homeID: homeID, period: period), default: []].append(entry)
         }
+        contents.blobs = Set(try context.fetch(FetchDescriptor<ProtectedBlob>()).map(\.id))
+        return contents
     }
 
     /// Sans contrainte d'unicité, deux appareils peuvent créer chacun un bailleur :
     /// le plus récemment modifié l'emporte.
-    private func currentLandlord() throws -> Landlord? {
-        var descriptor = FetchDescriptor<Landlord>(sortBy: [SortDescriptor(\.updatedAt, order: .reverse)])
-        descriptor.fetchLimit = 1
-        return try context.fetch(descriptor).first
+    private func landlords() throws -> [Landlord] {
+        try context.fetch(FetchDescriptor<Landlord>(sortBy: [SortDescriptor(\.updatedAt, order: .reverse)]))
     }
 
     private func property(_ id: UUID) throws -> Property? {
@@ -225,7 +287,7 @@ public final class RentalStore {
             context.rollback()
             throw error
         }
-        try reload()
+        contents = try read()
         revision += 1
     }
 }

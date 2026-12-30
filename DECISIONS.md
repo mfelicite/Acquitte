@@ -20,7 +20,7 @@ Choix faits sans demander, parce que la solution la plus simple suffit. Chacun p
 
 ## Phase 2
 
-16. **Données sur l'iPhone seulement, pour l'instant.** Le schéma respecte les règles de CloudKit, mais la synchronisation s'activera avec la capacité iCloud du projet.
+16. **Données sur l'iPhone seulement, pour l'instant.** Remplacée par la n° 70.
 17. **Deux magasins.** La signature (et plus tard les PDF) est dans un dossier chiffré quand l'iPhone est verrouillé. Le reste garde la protection par défaut, pour les rappels.
 18. **Première ouverture.** Logement, puis Vous. Les deux s'enregistrent ensemble avec « Terminer ». Annuler avant n'enregistre rien.
 19. **Signature obligatoire.** « Vous » ne s'enregistre pas sans elle, puisqu'elle est posée sur chaque document.
@@ -59,7 +59,7 @@ Choix faits sans demander, parce que la solution la plus simple suffit. Chacun p
 43. **Trois documents gratuits.** Quittances et reçus partiels comptent. Une correction est gratuite et ne compte pas : corriger une erreur ne doit rien coûter.
 44. **L'offre arrive au moment utile.** Quand les trois documents sont utilisés, « Loyer reçu » ouvre l'offre, puis reprend le loyer demandé dès l'achat. Le total annuel reste toujours lisible ; partager le récapitulatif en PDF ou en CSV demande un achat.
 45. **Prix.** Ils viennent toujours de l'App Store. L'achat unique l'emporte sur l'abonnement si les deux existent.
-46. **Confidentialité et conditions.** La page Confidentialité est dans l'app en attendant la politique en ligne (phase 6), et devra changer quand iCloud sera activé. Les conditions sont le contrat standard d'Apple.
+46. **Confidentialité et conditions.** La page Confidentialité est dans l'app en attendant la politique en ligne (phase 6), et parle d'iCloud depuis la n° 70. Les conditions sont le contrat standard d'Apple.
 47. **Rappels** à 18 h, le jour du loyer. L'autorisation est demandée après le premier logement, quand elle a un sens. « Pas encore » repousse de trois jours sans ouvrir l'app. iOS n'en garde que 64 : les plus proches passent d'abord.
 48. **Réponse à un rappel.** Elle ne ferme jamais une saisie en cours. Si le loyer est déjà payé, elle ouvre son document.
 49. **Délégué des notifications à bloc de fin.** La forme `async` annonçait la fin hors du fil principal, et UIKit arrêtait l'app à chaque réponse.
@@ -85,4 +85,14 @@ Choix faits sans demander, parce que la solution la plus simple suffit. Chacun p
 66. **Un logement s'ajoute en cinq questions** et se modifie en un seul formulaire. Depuis la vérification, « Continuer » et le retour ramènent directement à la vérification.
 67. **Accord pour l'e-mail.** L'étape demande l'adresse et la date de l'accord. La date n'est pas proposée d'avance : c'est au bailleur de l'indiquer. Sans accord, il choisit « Imprimées ».
 68. **Écran vide** : les onglets restent visibles, sans le bouton « + », puisque l'écran a déjà le sien.
-69. **À revoir avec iCloud.** Sur un second iPhone, la première ouverture s'afficherait avant l'arrivée des données synchronisées.
+69. **Second iPhone.** Traité par la n° 73.
+
+## iCloud
+
+70. **Synchronisation avec l'iCloud privé**, par SwiftData. Sans compte iCloud, tout marche sur l'iPhone seulement. Les modes de test et de tournage ne se synchronisent jamais.
+71. **Deux conteneurs iCloud.** Core Data refuse que deux magasins partagent la base privée d'un conteneur (« Cannot assign the same iCloud Container Identifier to multiple persistent stores »), vérifié sur iOS 18 et iOS 27. Le magasin protégé (signature, PDF) a donc le sien, `iCloud.fr.acquitte.documents`. Un seul conteneur obligerait à affaiblir la protection des PDF.
+72. **Changements venus d'iCloud** : l'app relit la base quand le système annonce un changement et au retour dans l'app. Un PDF peut arriver après son document : l'écran le dit et l'affiche dès qu'il est là.
+73. **Second iPhone.** L'accueil s'affiche tant que rien n'est arrivé. Dès que le bailleur arrive, l'app s'ouvre et ce qui était saisi dans l'accueil est abandonné. Si l'accueil est terminé avant, le bailleur le plus récent l'emporte et la signature existante est gardée.
+74. **Numéro en double.** Deux iPhone hors ligne peuvent attribuer le même. Un document émis ne change jamais : l'historique signale les deux, et « Corriger » en crée un nouveau, même sans autre changement.
+75. **Versements d'un mois** : ceux du document en vigueur, pour que deux iPhone hors ligne ne comptent pas deux fois le même loyer. L'autre document reste dans l'historique.
+76. **Schéma CloudKit.** Lancer l'app en Debug avec `-cloudkit-schema`, sur un appareil connecté à iCloud, crée le schéma complet en développement, dans les deux conteneurs. Le passage en production est définitif et se fait à la main dans la console, avec l'accord de Matthieu.

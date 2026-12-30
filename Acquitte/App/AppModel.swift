@@ -46,7 +46,10 @@ final class AppModel {
             let store = try makeStore()
             if store.landlord == nil {
                 let today = CivilDate(.now, calendar: Calendar(identifier: .gregorian))
-                state = .welcoming(OnboardingModel(store: store, today: today) { [weak self] in self?.start(store) })
+                state = .welcoming(OnboardingModel(store: store, today: today) { [weak self] in
+                    guard let self, isWelcoming else { return }
+                    start(store)
+                })
             } else {
                 start(store)
             }

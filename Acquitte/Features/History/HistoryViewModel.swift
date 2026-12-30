@@ -55,6 +55,8 @@ final class HistoryViewModel {
 
     func isReplaced(_ receipt: IssuedReceipt) -> Bool { store.documents.replacement(of: receipt) != nil }
 
+    func isDuplicate(_ receipt: IssuedReceipt) -> Bool { store.documents.hasDuplicateNumber(receipt) }
+
     var summary: AnnualSummary? {
         guard let home = homeID.flatMap(store.home) else { return nil }
         return AnnualSummary(

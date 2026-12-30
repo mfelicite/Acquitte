@@ -8,6 +8,8 @@ import Observation
 final class DocumentViewModel: Identifiable {
     private(set) var documentID: IssuedReceipt.ID
     private(set) var pdf: Data?
+    /// Le document est là, mais son PDF arrive encore d'iCloud.
+    private(set) var isPDFOnItsWay = false
     var consent: ConsentModel?
     var correction: CorrectionViewModel?
     var saveFailed = false
@@ -22,7 +24,21 @@ final class DocumentViewModel: Identifiable {
         self.documentID = documentID
         self.today = today
         self.services = services
-        pdf = try? store.pdf(documentID: documentID)
+        loadPDF()
+    }
+
+    /// Change quand iCloud apporte quelque chose.
+    var revision: Int { store.revision }
+
+    /// Un PDF émis ne change plus : une fois lu, il est gardé.
+    func loadPDF() {
+        guard pdf == nil else { return }
+        do {
+            pdf = try store.pdf(documentID: documentID)
+            isPDFOnItsWay = pdf == nil
+        } catch {
+            isPDFOnItsWay = false
+        }
     }
 
     var receipt: IssuedReceipt? { store.documents.first { $0.id == documentID } }
@@ -30,6 +46,8 @@ final class DocumentViewModel: Identifiable {
 
     /// Le numéro du document qui l'annule et le remplace.
     var replacedBy: String? { receipt.flatMap(store.documents.replacement(of:))?.number }
+
+    var isDuplicate: Bool { receipt.map(store.documents.hasDuplicateNumber) ?? false }
 
     /// Seul le document en vigueur du mois se corrige.
     var canCorrect: Bool {
@@ -57,7 +75,8 @@ final class DocumentViewModel: Identifiable {
         correction = CorrectionViewModel(store: store, home: home, original: receipt, today: today) { [weak self] newID in
             guard let self else { return }
             documentID = newID
-            pdf = try? store.pdf(documentID: newID)
+            pdf = nil
+            loadPDF()
             correction = nil
         }
     }

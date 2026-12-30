@@ -102,7 +102,7 @@ struct CorrectionView: View {
     }
 
     private var explanation: Text {
-        guard model.hasChanges else { return Text("Modifiez ce qui est faux. Rien ne change sur le document déjà remis.") }
+        guard model.canCreate || model.hasChanges else { return Text("Modifiez ce qui est faux. Rien ne change sur le document déjà remis.") }
         return model.original.kind == .rentReceipt
             ? Text("La quittance déjà remise ne change pas. Le nouveau document, \(model.newNumber), l’annule et la remplace.")
             : Text("Le reçu déjà remis ne change pas. Le nouveau document, \(model.newNumber), l’annule et le remplace.")

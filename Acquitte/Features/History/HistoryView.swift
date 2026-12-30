@@ -162,6 +162,8 @@ struct HistoryView: View {
     private func detail(_ receipt: IssuedReceipt, isReplaced: Bool) -> Text {
         if isReplaced {
             receipt.kind == .rentReceipt ? Text("N° \(receipt.number), remplacée") : Text("N° \(receipt.number), remplacé")
+        } else if model.isDuplicate(receipt) {
+            Text("N° \(receipt.number), numéro en double")
         } else if let replaced = receipt.request.replaces?.number {
             receipt.delivery == nil
                 ? Text("N° \(receipt.number), remplace \(replaced)")

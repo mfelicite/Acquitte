@@ -1,4 +1,5 @@
 import AcquitteCore
+import CoreData
 import Foundation
 import SwiftData
 import Testing
@@ -153,6 +154,63 @@ struct RentalStoreTests {
         #expect(store.homes[0].delivery.canEmail)
     }
 
+    // MARK: iCloud, simulé par deux magasins ouverts sur les mêmes fichiers
+
+    private func onTwoPhones(_ body: (_ first: RentalStore, _ second: RentalStore) async throws -> Void) async throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try await body(try RentalStore(.directory(folder)), try RentalStore(.directory(folder)))
+    }
+
+    @Test("À l'annonce du système, un changement venu d'ailleurs s'affiche tout seul, signature comprise")
+    func remoteChange() async throws {
+        try await onTwoPhones { first, second in
+            try first.saveLandlord(claire(), newSignature: Data([1]))
+            try first.saveHome(id: nil, label: "Studio", address: address, lease: lease())
+            #expect(second.homes.isEmpty)
+            // Avec CloudKit, c'est Core Data qui poste cette annonce, plusieurs fois de suite.
+            for _ in 0..<5 { NotificationCenter.default.post(name: .NSPersistentStoreRemoteChange, object: nil) }
+            for _ in 0..<100 where second.homes.isEmpty || second.landlord?.signature == nil {
+                try await Task.sleep(for: .milliseconds(50))
+            }
+            #expect(second.homes == first.homes)
+            #expect(second.landlord == first.landlord)
+            #expect(second.revision == 1)
+        }
+    }
+
+    @Test("Relire sans changement ne signale rien ; une valeur modifiée ailleurs remplace l'ancienne")
+    func refresh() async throws {
+        try await onTwoPhones { first, second in
+            try first.saveHome(id: nil, label: "Studio", address: address, lease: lease())
+            second.refresh()
+            let revision = second.revision
+            second.refresh()
+            #expect(second.revision == revision)
+            try first.saveHome(id: first.homes[0].id, label: "Studio", address: address, lease: lease(rent: 700))
+            second.refresh()
+            #expect(second.homes[0].lease.terms.rent == 700)
+            #expect(second.revision == revision + 1)
+        }
+    }
+
+    @Test("Le même mois encaissé sur deux iPhone hors ligne : deux documents, un seul loyer compté")
+    func issuedTwice() async throws {
+        try await onTwoPhones { first, second in
+            try first.saveHome(id: nil, label: "Studio", address: address, lease: lease())
+            second.refresh()
+            let paid = [(Decimal(string: "720.55")!, day(1, 5))]
+            let (request, content) = try request(first, "2027-01-001", paid)
+            try first.issue(homeID: first.homes[0].id, request: request, content: content, pdf: Data([1]), delivery: nil)
+            // Le second n'a encore rien reçu : il attribue le même numéro.
+            try second.issue(homeID: second.homes[0].id, request: request, content: content, pdf: Data([2]), delivery: nil)
+            first.refresh()
+            #expect(first.documents.count == 2)
+            #expect(first.documents.allSatisfy(first.documents.hasDuplicateNumber))
+            #expect(first.month(day(1, 1).period, home: first.homes[0])?.settlement.received == Decimal(string: "720.55"))
+        }
+    }
+
     @Test("Schéma compatible avec CloudKit : tout est optionnel ou a une valeur par défaut, rien d'unique")
     func cloudKitCompatible() {
         for entity in Schema(versionedSchema: SchemaV1.self).entities {
@@ -164,5 +222,37 @@ struct RentalStoreTests {
                 #expect(relationship.isOptional, "\(entity.name).\(relationship.name)")
             }
         }
+    }
+
+    @Test("Deux bailleurs : le plus récent l'emporte, sans perdre la signature ; un PDF en retard finit par arriver")
+    func mergedRecords() throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = try RentalStore(.directory(folder))
+        try store.saveLandlord(claire(), newSignature: Data([1]))
+        try store.saveHome(id: nil, label: "Studio", address: address, lease: lease())
+        let (request, content) = try request(store, "2027-01-001", [(400, day(1, 5))])
+        let id = try store.issue(homeID: store.homes[0].id, request: request, content: content, pdf: Data([7]), delivery: nil)
+
+        // Ce que fait iCloud : un second bailleur, et un PDF qui n'est pas encore là.
+        let cloud = ModelContext(try Persistence.makeContainer(.directory(folder)))
+        let other = Landlord()
+        other.name = "Claire Martin"
+        other.updatedAt = .now.addingTimeInterval(60)
+        cloud.insert(other)
+        let blobID = try #require(try cloud.fetch(FetchDescriptor<IssuedDocument>()).first?.pdfBlobID)
+        for blob in try cloud.fetch(FetchDescriptor<ProtectedBlob>()) where blob.id == blobID { cloud.delete(blob) }
+        try cloud.save()
+        store.refresh()
+        #expect(store.landlord?.identity.name == "Claire Martin")
+        #expect(store.landlord?.signature == Data([1]))
+        #expect(try store.pdf(documentID: id) == nil)
+
+        let revision = store.revision
+        cloud.insert(ProtectedBlob(id: blobID, data: Data([7])))
+        try cloud.save()
+        store.refresh()
+        #expect(store.revision == revision + 1)
+        #expect(try store.pdf(documentID: id) == Data([7]))
     }
 }

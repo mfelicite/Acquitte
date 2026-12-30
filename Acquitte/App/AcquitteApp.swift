@@ -1,3 +1,4 @@
+import AcquitteData
 import AcquitteDesign
 import SwiftUI
 
@@ -10,6 +11,14 @@ struct AcquitteApp: App {
     private static func makeModel() -> AppModel {
         #if DEBUG
         if let model = DemoMode.makeAppModel() { return model }
+        if ProcessInfo.processInfo.arguments.contains("-cloudkit-schema") {
+            do {
+                try CloudKitSchema.initialize()
+                print("Schéma CloudKit de développement créé.")
+            } catch {
+                print("Schéma CloudKit non créé : \(error)")
+            }
+        }
         #endif
         return AppModel()
     }
@@ -45,6 +54,7 @@ private struct RootView: View {
                 .onAppear { model.open() }
         case .welcoming(let onboarding):
             OnboardingView(model: onboarding)
+                .onChange(of: onboarding.isAlreadyKnown) { onboarding.skip() }
         case .ready(let main):
             MainView(model: main)
         case .failed:

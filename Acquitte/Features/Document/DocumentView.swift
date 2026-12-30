@@ -18,6 +18,11 @@ struct DocumentView: View {
                 }
                 if let pdf = model.pdf {
                     DocumentReader(pdf: pdf)
+                } else if model.isPDFOnItsWay {
+                    ContentUnavailableView(
+                        "Ce document arrive d’iCloud", systemImage: "icloud.and.arrow.down",
+                        description: Text("Il s’affichera ici dès qu’il sera sur cet iPhone.")
+                    )
                 } else {
                     ContentUnavailableView(
                         "Ce document ne s’ouvre pas", systemImage: "doc", description: Text("Déverrouillez votre iPhone, puis rouvrez-le.")
@@ -54,11 +59,17 @@ struct DocumentView: View {
         .sheet(item: $model.correction) { CorrectionView(model: $0) }
         .deliverySheets(model.delivery)
         .saveFailureAlert(isPresented: $model.saveFailed)
+        .onChange(of: model.revision) { model.loadPDF() }
     }
 
     private var note: Text? {
         if let number = model.replacedBy { 
             return model.receipt?.kind == .rentReceipt ? Text("Annulée et remplacée par \(number)") : Text("Annulé et remplacé par \(number)")
+        }
+        if model.isDuplicate {
+            return model.canCorrect
+                ? Text("Un autre document porte ce numéro. Touchez Corriger pour en obtenir un nouveau.")
+                : Text("Un autre document porte ce numéro.")
         }
         return model.receipt.map { Text(verbatim: $0.fullStatus) }
     }

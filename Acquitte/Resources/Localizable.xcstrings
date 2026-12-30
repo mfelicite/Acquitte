@@ -144,7 +144,7 @@
     "Acquitte est verrouillé" : {
 
     },
-    "Acquitte n’a ni serveur, ni compte, ni outil de suivi. Vos logements, vos locataires, vos documents et votre signature sont enregistrés sur cet iPhone, et personne d’autre n’y a accès." : {
+    "Acquitte n’a ni serveur, ni compte, ni outil de suivi. Vos logements, vos locataires, vos documents et votre signature sont enregistrés sur cet iPhone." : {
 
     },
     "Adresse" : {
@@ -220,6 +220,9 @@
 
     },
     "Ce compte Apple n’a pas d’achat Acquitte en cours." : {
+
+    },
+    "Ce document arrive d’iCloud" : {
 
     },
     "Ce document ne s’ouvre pas" : {
@@ -407,6 +410,9 @@
 
     },
     "Il manque votre nom ou votre signature. Complétez-les dans Réglages." : {
+
+    },
+    "Il s’affichera ici dès qu’il sera sur cet iPhone." : {
 
     },
     "Il se débloquera tout seul dès qu’elle sera donnée." : {
@@ -605,6 +611,9 @@
         }
       }
     },
+    "N° %@, numéro en double" : {
+
+    },
     "N° %@, remplacé" : {
 
     },
@@ -799,6 +808,9 @@
     "Sans envoi par e-mail" : {
 
     },
+    "Si iCloud est activé pour Acquitte, une copie est gardée dans votre espace iCloud privé, pour vos autres iPhone. Nous n’y avons pas accès." : {
+
+    },
     "Signature" : {
 
     },
@@ -859,6 +871,12 @@
     "Un appui quand le loyer arrive. La quittance de votre locataire est prête." : {
 
     },
+    "Un autre document porte ce numéro." : {
+
+    },
+    "Un autre document porte ce numéro. Touchez Corriger pour en obtenir un nouveau." : {
+
+    },
     "Un document ne quitte l’iPhone que lorsque vous l’envoyez, l’imprimez ou le partagez." : {
 
     },
@@ -907,7 +925,7 @@
     "Vos données ne s’ouvrent pas" : {
 
     },
-    "Vos données restent sur votre iPhone" : {
+    "Vos données restent chez vous" : {
 
     },
     "Vos quittances apparaîtront ici dès la première." : {

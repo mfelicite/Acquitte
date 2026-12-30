@@ -211,13 +211,14 @@ private struct PlanCard: View {
     }
 }
 
-/// Ce que l'app fait des données : rien d'autre que les garder sur l'iPhone.
+/// Ce que l'app fait des données : rien d'autre que les garder sur l'iPhone et dans l'iCloud de la personne.
 struct PrivacyView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.m) {
-                Text("Vos données restent sur votre iPhone").font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                Text("Acquitte n’a ni serveur, ni compte, ni outil de suivi. Vos logements, vos locataires, vos documents et votre signature sont enregistrés sur cet iPhone, et personne d’autre n’y a accès.")
+                Text("Vos données restent chez vous").font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                Text("Acquitte n’a ni serveur, ni compte, ni outil de suivi. Vos logements, vos locataires, vos documents et votre signature sont enregistrés sur cet iPhone.")
+                Text("Si iCloud est activé pour Acquitte, une copie est gardée dans votre espace iCloud privé, pour vos autres iPhone. Nous n’y avons pas accès.")
                 Text("Un document ne quitte l’iPhone que lorsque vous l’envoyez, l’imprimez ou le partagez.")
                 Text("Les achats passent par l’App Store. Acquitte sait seulement si un achat est en cours.")
             }

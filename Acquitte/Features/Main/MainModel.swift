@@ -55,6 +55,7 @@ final class MainModel {
 
     /// À l'ouverture, au retour dans l'app et après chaque enregistrement.
     func refresh() async {
+        store.refresh()
         thisMonth.refresh()
         widget.update(store: store, today: today())
         await reminders.update(store: store, today: today())

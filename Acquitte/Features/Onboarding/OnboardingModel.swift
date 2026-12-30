@@ -61,8 +61,14 @@ final class OnboardingModel {
         step = step.flatMap { Step(rawValue: $0.rawValue - 1) }
     }
 
+    /// Sur un second iPhone, le bailleur arrive d'iCloud pendant l'accueil : plus rien à demander.
+    var isAlreadyKnown: Bool { store.landlord != nil }
+
+    func skip() { onFinished() }
+
     /// Sans signature, elle sera demandée avant le premier document.
     func finish(signature: Data?) {
+        guard !isAlreadyKnown else { return skip() }
         do {
             try store.saveLandlord(identity, newSignature: signature)
             onFinished()

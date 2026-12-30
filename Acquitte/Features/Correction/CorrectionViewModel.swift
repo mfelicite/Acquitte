@@ -66,7 +66,8 @@ final class CorrectionViewModel: Identifiable {
     }
 
     var newKind: DocumentKind? { try? draft.get().content.kind }
-    var canCreate: Bool { hasChanges && problem == nil }
+    /// Un numéro en double suffit : le même document, avec un nouveau numéro.
+    var canCreate: Bool { (hasChanges || store.documents.hasDuplicateNumber(original)) && problem == nil }
 
     func formatAmounts() {
         for index in input.days.indices {

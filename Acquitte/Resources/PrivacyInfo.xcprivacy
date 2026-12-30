@@ -7,7 +7,7 @@
 	<false/>
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
-	<!-- Aucune donnée collectée : tout reste sur l'appareil. -->
+	<!-- Aucune donnée collectée : tout reste sur l'appareil et dans l'iCloud privé de la personne. -->
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array/>
 	<key>NSPrivacyAccessedAPITypes</key>

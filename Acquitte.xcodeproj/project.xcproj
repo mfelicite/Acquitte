@@ -27,7 +27,21 @@
   ],
   "files": [
     { "path": "AcquitteWidgetExtension.entitlements" },
-    { "kind": "folder", "path": "Acquitte", "target-membership": [ "Acquitte" ] },
+    {
+      "kind": "folder",
+      "path": "Acquitte",
+      "target-membership": [
+        "Acquitte",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "Acquitte",
+          "exclusions": [
+            "Info.plist",
+          ],
+        },
+      ],
+    },
     { "kind": "folder", "path": "AcquitteTests", "target-membership": [ "AcquitteTests" ] },
     {
       "kind": "folder",
@@ -106,6 +120,7 @@
         "DEVELOPMENT_TEAM": "4V94S2KTTL",
         "ENABLE_PREVIEWS": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "Acquitte/Info.plist",
         "INFOPLIST_KEY_NSFaceIDUsageDescription": "Acquitte vérifie que c’est bien vous avant d’afficher vos documents.",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation": "YES",
         "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents": "YES",

@@ -121,8 +121,8 @@ struct ViewModelTests {
 
     // MARK: Première ouverture
 
-    private func onboarding(_ onFinished: @escaping () -> Void = {}) -> OnboardingModel {
-        let model = OnboardingModel(store: store, today: today, onFinished: onFinished)
+    private func onboarding(in other: RentalStore? = nil, _ onFinished: @escaping () -> Void = {}) -> OnboardingModel {
+        let model = OnboardingModel(store: other ?? store, today: today, onFinished: onFinished)
         model.next()
         model.next()
         model.identity.name = "Claire Vasseur"
@@ -156,7 +156,7 @@ struct ViewModelTests {
     }
 
     @Test("Première ouverture : le bailleur s'enregistre à la fin, avec ou sans signature")
-    func onboardingSaves() {
+    func onboardingSaves() throws {
         var isFinished = false
         let model = onboarding { isFinished = true }
         #expect(model.step == .signature)
@@ -165,8 +165,30 @@ struct ViewModelTests {
         #expect(isFinished)
         #expect(store.landlord?.identity.name == "Claire Vasseur")
         #expect(store.landlord?.signature == nil)
-        onboarding().finish(signature: Data([1]))
-        #expect(store.landlord?.signature == Data([1]))
+        let other = try RentalStore(.memory)
+        onboarding(in: other).finish(signature: Data([1]))
+        #expect(other.landlord?.signature == Data([1]))
+    }
+
+    @Test("Second iPhone : le bailleur arrivé d'iCloud pendant l'accueil n'est pas remplacé, et l'app s'ouvre")
+    func onboardingOnSecondPhone() throws {
+        let store = store
+        let app = AppModel(makeStore: { store })
+        app.open()
+        guard case .welcoming(let welcome) = app.state else { Issue.record("L'accueil doit s'afficher"); return }
+        #expect(!welcome.isAlreadyKnown)
+        let synced = LandlordIdentity(name: "SCI du Moulin", kind: .sci, address: PostalAddress(street: "1 rue Neuve", city: "69001 Lyon"))
+        try store.saveLandlord(synced, newSignature: Data([9]))
+        #expect(welcome.isAlreadyKnown)
+        welcome.identity.name = "Claire Vasseur"
+        welcome.finish(signature: nil)
+        #expect(store.landlord?.identity == synced)
+        #expect(store.landlord?.signature == Data([9]))
+        guard case .ready(let main) = app.state else { Issue.record("L'app doit s'ouvrir"); return }
+        // Le signal arrive aussi : l'app n'est pas reconstruite.
+        welcome.skip()
+        guard case .ready(let same) = app.state else { Issue.record("L'app doit rester ouverte"); return }
+        #expect(same === main)
     }
 
     @Test("Une signature remise à plus tard est demandée avant le premier document, puis le loyer reprend")

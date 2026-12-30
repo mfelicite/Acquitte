@@ -75,4 +75,11 @@ public extension Sequence<IssuedReceipt> {
     func replacement(of receipt: IssuedReceipt) -> IssuedReceipt? {
         first { $0.request.replaces?.number == receipt.number && $0.homeID == receipt.homeID }
     }
+
+    /// Un autre document en vigueur porte le même numéro : deux iPhone hors ligne l'ont attribué chacun.
+    /// Corriger l'un des deux lui donne un nouveau numéro.
+    func hasDuplicateNumber(_ receipt: IssuedReceipt) -> Bool {
+        replacement(of: receipt) == nil
+            && contains { $0.id != receipt.id && $0.number == receipt.number && replacement(of: $0) == nil }
+    }
 }

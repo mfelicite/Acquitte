@@ -48,6 +48,19 @@ struct HistoryTests {
         #expect(all.replacement(of: second) == nil)
     }
 
+    @Test("Un numéro attribué deux fois se voit sur les deux documents, jusqu'à ce que l'un soit corrigé")
+    func duplicateNumbers() throws {
+        let payment = [paid(72_000, on: day(2027, 1, 5))]
+        let first = try receipt("2027-01-001", payment)
+        let other = try receipt("2027-01-001", payment, created: 5)
+        let unique = try receipt("2027-01-002", payment, created: 6)
+        #expect([first, unique].contains(where: [first, unique].hasDuplicateNumber) == false)
+        let all = [first, other, unique]
+        #expect(all.filter(all.hasDuplicateNumber).map(\.id) == [first.id, other.id])
+        let corrected = all + [try receipt("2027-01-003", payment, created: 7, replaces: "2027-01-001")]
+        #expect(!corrected.contains(where: corrected.hasDuplicateNumber))
+    }
+
     @Test("Trois documents gratuits ; une correction ne compte pas")
     func freeAllowance() throws {
         let payment = [paid(72_000, on: day(2027, 1, 5))]

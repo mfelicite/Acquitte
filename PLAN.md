@@ -62,7 +62,7 @@ Ajoutés après la phase 5, à la demande de Matthieu : la première ouverture, 
 | --- | --- |
 | Identifiants enregistrés chez Apple : difficiles à changer ensuite | Confirmation avant d'activer la moindre capacité |
 | Schéma CloudKit absent en production : rien ne se synchronise | Étape explicite avant TestFlight |
-| Deux appareils hors ligne peuvent créer le même numéro | Doublon détecté et signalé dans l'historique |
+| Deux appareils hors ligne peuvent créer le même numéro | Doublon détecté et signalé dans l'historique, un nouveau numéro par « Corriger » |
 | Protection complète des PDF et synchronisation en arrière-plan | Stockage séparé, à vérifier sur un vrai iPhone verrouillé |
 | La barre d'onglets dessinée par l'app perd les comportements du système | Traits d'accessibilité, retour en haut et très grand texte testés |
 | PDF trop long avec trois locataires | Mise en page testée sur le cas le plus chargé |
@@ -78,8 +78,8 @@ Ajoutés après la phase 5, à la demande de Matthieu : la première ouverture, 
 **Une fois les identifiants confirmés**, cible Acquitte, Signing & Capabilities :
 
 1. Bundle Identifier : `fr.acquitte.app`.
-2. iCloud : cocher CloudKit, conteneur `iCloud.fr.acquitte`.
-3. Background Modes : cocher Remote notifications.
+2. iCloud : cocher CloudKit, conteneurs `iCloud.fr.acquitte` (fait) et `iCloud.fr.acquitte.documents` (signature et PDF).
+3. (Fait) Background Modes : cocher Remote notifications.
 4. App Groups : `group.fr.acquitte`.
 
 **Avant la phase 5**
@@ -96,8 +96,11 @@ Ajoutés après la phase 5, à la demande de Matthieu : la première ouverture, 
 | --- | --- |
 | App | `fr.acquitte.app` |
 | Groupe | `group.fr.acquitte` |
-| Conteneur iCloud | `iCloud.fr.acquitte` |
+| Conteneurs iCloud | `iCloud.fr.acquitte`, `iCloud.fr.acquitte.documents` |
 | Abonnement annuel | `fr.acquitte.annuel` |
 | Achat unique | `fr.acquitte.avie` |
 
-Le projet utilise déjà `fr.acquitte.app`. Aucune capacité n'est activée, et rien n'est encore enregistré chez Apple par Claude.
+**Avant TestFlight : le schéma iCloud**
+
+1. Sur un iPhone connecté à iCloud, lancer l'app depuis Xcode avec l'argument `-cloudkit-schema`, puis retirer l'argument.
+2. Dans la console CloudKit, vérifier les deux conteneurs, puis « Deploy Schema Changes » vers la production. C'est définitif.
