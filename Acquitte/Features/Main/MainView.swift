@@ -13,7 +13,7 @@ struct MainView: View {
         ZStack {
             switch model.tab {
             case .thisMonth:
-                ThisMonthView(model: model.thisMonth, onSettings: model.openSettings)
+                ThisMonthView(model: model.thisMonth, onSettings: model.openSettings) { Task { await model.homeFormClosed() } }
                     .transition(reduceMotion ? .opacity : .move(edge: .leading))
             case .history:
                 HistoryView(model: model.history, onSettings: model.openSettings)
@@ -25,8 +25,12 @@ struct MainView: View {
         }
         .background(Color.paper)
         .sheet(item: $model.settings) { SettingsView(model: $0) }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { model.thisMonth.refresh() }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active { Task { await model.refresh() } }
+        }
+        .onChange(of: model.revision) { Task { await model.refresh() } }
+        .onChange(of: model.readyAnswer, initial: true) { _, answer in
+            if let answer { Task { await model.handle(answer) } }
         }
     }
 
@@ -95,6 +99,6 @@ extension View {
 
 #Preview {
     if let store = try? RentalStore(.memory) {
-        MainView(model: MainModel(store: store))
+        MainView(model: MainModel(store: store, reminders: Reminders(), lock: AppLock(), entitlements: Entitlements()))
     }
 }

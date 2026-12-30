@@ -12,13 +12,18 @@ final class HistoryViewModel {
     var document: DocumentViewModel?
     var share: ShareFile?
     var exportFailed = false
+    var offer: OfferViewModel?
+
+    @ObservationIgnored private var waitingForPurchase: (() -> Void)?
+    @ObservationIgnored private let entitlements: Entitlements
 
     @ObservationIgnored private let store: RentalStore
     @ObservationIgnored private let today: () -> CivilDate
     @ObservationIgnored private let services: DeliveryServices
 
-    init(store: RentalStore, services: DeliveryServices, today: @escaping () -> CivilDate) {
+    init(store: RentalStore, entitlements: Entitlements, services: DeliveryServices, today: @escaping () -> CivilDate) {
         self.store = store
+        self.entitlements = entitlements
         self.services = services
         self.today = today
     }
@@ -71,7 +76,31 @@ final class HistoryViewModel {
         share = nil
     }
 
-    private func export(_ type: String, _ make: (AnnualSummary) throws -> Data) {
+    /// L'écran d'achat s'est refermé : si l'achat est fait, le partage reprend.
+    func offerClosed() {
+        if entitlements.canExportSummary { waitingForPurchase?() }
+        waitingForPurchase = nil
+    }
+
+    /// Un envoi ou un achat est en cours.
+    var isBusy: Bool { share != nil || document?.isBusy == true || offer?.isWorking == true }
+
+    /// Referme ce qui est ouvert. `true` s'il y avait quelque chose.
+    func closeSheets() -> Bool {
+        let hadSheet = document != nil || offer != nil
+        waitingForPurchase = nil
+        document = nil
+        offer = nil
+        return hadSheet
+    }
+
+    /// Le total de l'année se lit toujours. Le partager fait partie de l'offre.
+    private func export(_ type: String, _ make: @escaping (AnnualSummary) throws -> Data) {
+        guard entitlements.canExportSummary else {
+            waitingForPurchase = { [weak self] in self?.export(type, make) }
+            offer = OfferViewModel(entitlements: entitlements, store: store) { [weak self] in self?.offer = nil }
+            return
+        }
         guard let summary else { return }
         do {
             share = try ShareFile(try make(summary), named: "Loyers \(summary.year), \(summary.homeName).\(type)")

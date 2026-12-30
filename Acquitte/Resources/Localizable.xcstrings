@@ -14,6 +14,9 @@
         }
       }
     },
+    "%@ par an" : {
+
+    },
     "%@ reçus en trop, gardés en avance" : {
 
     },
@@ -26,6 +29,9 @@
           }
         }
       }
+    },
+    "%@ une fois" : {
+
     },
     "%@, %lld loyers sur %lld reçus" : {
       "localizations" : {
@@ -47,6 +53,9 @@
         }
       }
     },
+    "%lld documents gratuits" : {
+
+    },
     "%lld mois payé sur %lld, %@" : {
       "localizations" : {
         "fr" : {
@@ -67,16 +76,46 @@
         }
       }
     },
+    "1 document gratuit" : {
+
+    },
+    "À vous pour toujours" : {
+
+    },
+    "À vous pour toujours, sans abonnement." : {
+
+    },
     "Abandonner" : {
 
     },
     "Abandonner votre saisie ?" : {
 
     },
+    "Abonnement annuel" : {
+
+    },
     "Accord du locataire" : {
 
     },
     "Accord pour l’e-mail" : {
+
+    },
+    "Acheter" : {
+
+    },
+    "Acheter pour %@" : {
+
+    },
+    "Acquitte" : {
+
+    },
+    "Acquitte est à vous" : {
+
+    },
+    "Acquitte est verrouillé" : {
+
+    },
+    "Acquitte n’a ni serveur, ni compte, ni outil de suivi. Vos logements, vos locataires, vos documents et votre signature sont enregistrés sur cet iPhone, et personne d’autre n’y a accès." : {
 
     },
     "Adresse" : {
@@ -121,7 +160,13 @@
     "Aperçu" : {
 
     },
+    "App" : {
+
+    },
     "Aucun" : {
+
+    },
+    "Aucun achat à restaurer" : {
 
     },
     "Aucun document cette année-là." : {
@@ -133,10 +178,16 @@
     "Aucune" : {
 
     },
+    "Autoriser les notifications" : {
+
+    },
     "Bail" : {
 
     },
     "Bailleur" : {
+
+    },
+    "Ce compte Apple n’a pas d’achat Acquitte en cours." : {
 
     },
     "Ce document ne s’ouvre pas" : {
@@ -166,10 +217,19 @@
     "Code postal et ville" : {
 
     },
+    "Conditions d’utilisation" : {
+
+    },
+    "Confidentialité" : {
+
+    },
     "Continuer" : {
 
     },
     "Continuer la saisie" : {
+
+    },
+    "Continuez avec des documents et des logements illimités, et le récapitulatif annuel." : {
 
     },
     "Corriger" : {
@@ -199,10 +259,16 @@
     "De l’aide au logement" : {
 
     },
+    "Définissez d’abord un code dans les réglages de votre iPhone." : {
+
+    },
     "Déverrouillez votre iPhone, puis rouvrez-le." : {
 
     },
     "Documents" : {
+
+    },
+    "Documents gratuits utilisés" : {
 
     },
     "Donnez un nom à ce logement, pour le reconnaître." : {
@@ -268,10 +334,22 @@
     "Forfait" : {
 
     },
+    "Gérer mon abonnement" : {
+
+    },
     "Historique" : {
 
     },
     "Il manque votre nom ou votre signature. Complétez-les dans Réglages." : {
+
+    },
+    "Il se débloquera tout seul dès qu’elle sera donnée." : {
+
+    },
+    "Il vous reste %lld documents gratuits" : {
+
+    },
+    "Il vous reste 1 document gratuit" : {
 
     },
     "imprimé le %@" : {
@@ -325,13 +403,25 @@
     "Jour de paiement" : {
 
     },
+    "L’abonnement dure un an et se renouvelle automatiquement, sauf résiliation dans les réglages de votre compte Apple. Votre historique reste lisible sans payer." : {
+
+    },
+    "L’achat n’a pas abouti" : {
+
+    },
     "L’envoi par e-mail attend l’accord %@" : {
 
     },
     "La quittance déjà remise ne change pas. Le nouveau document, %@, l’annule et la remplace." : {
 
     },
+    "La restauration n’a pas abouti" : {
+
+    },
     "La sortie est avant l’entrée. Corrigez l’une des deux dates." : {
+
+    },
+    "La vérification n’a pas abouti. Réessayez." : {
 
     },
     "Le %@" : {
@@ -358,7 +448,16 @@
     "Les %@ en trop restent affichés en avance." : {
 
     },
+    "Les achats passent par l’App Store. Acquitte sait seulement si un achat est en cours." : {
+
+    },
     "Les noms et les adresses ne tiennent pas sur une page. Raccourcissez-les dans Réglages." : {
+
+    },
+    "Les notifications d’Acquitte sont coupées dans les réglages de votre iPhone." : {
+
+    },
+    "Les prix ne s’affichent pas. Vérifiez votre connexion, puis réessayez." : {
 
     },
     "Locataire" : {
@@ -388,6 +487,9 @@
     "Loyers encaissés en %@" : {
 
     },
+    "Me rappeler le jour du loyer" : {
+
+    },
     "mis en brouillon le %@" : {
 
     },
@@ -398,6 +500,9 @@
 
     },
     "Mois précédents" : {
+
+    },
+    "Mon achat" : {
 
     },
     "N° %@, %@" : {
@@ -436,6 +541,9 @@
     "N° %@, remplacée" : {
 
     },
+    "Ne plus verrouiller Acquitte" : {
+
+    },
     "Nom" : {
 
     },
@@ -454,10 +562,25 @@
     "OK" : {
 
     },
+    "Oui, en entier" : {
+
+    },
     "Ouvre le calendrier" : {
 
     },
     "Ouvrir" : {
+
+    },
+    "Ouvrir Acquitte" : {
+
+    },
+    "Ouvrir avec Face ID" : {
+
+    },
+    "Ouvrir avec le code" : {
+
+    },
+    "Ouvrir avec Touch ID" : {
 
     },
     "Ouvrir le document" : {
@@ -478,7 +601,13 @@
     "Partager le récapitulatif pour un tableur, en CSV" : {
 
     },
+    "Pas encore" : {
+
+    },
     "PDF" : {
+
+    },
+    "Plus tard" : {
 
     },
     "Prénom et nom" : {
@@ -523,7 +652,13 @@
     "Réglages" : {
 
     },
+    "Renouvelé chaque année, résiliable à tout moment." : {
+
+    },
     "Renvoyer par e-mail" : {
+
+    },
+    "Restaurer mes achats" : {
 
     },
     "Reste dû" : {
@@ -533,6 +668,9 @@
 
     },
     "Retirer la date" : {
+
+    },
+    "S’abonner pour %@ par an" : {
 
     },
     "Sans cet accord, vous pourrez seulement imprimer ses quittances." : {
@@ -583,6 +721,9 @@
     "Type de charges" : {
 
     },
+    "Un document ne quitte l’iPhone que lorsque vous l’envoyez, l’imprimez ou le partagez." : {
+
+    },
     "Une partie" : {
 
     },
@@ -595,6 +736,21 @@
     "Vérifiez l’espace libre de votre iPhone, puis réessayez." : {
 
     },
+    "Vérifiez votre connexion, puis réessayez." : {
+
+    },
+    "Verrouiller Acquitte" : {
+
+    },
+    "Verrouiller avec Face ID" : {
+
+    },
+    "Verrouiller avec le code" : {
+
+    },
+    "Verrouiller avec Touch ID" : {
+
+    },
     "Versé par" : {
 
     },
@@ -604,10 +760,25 @@
     "Voir en grand" : {
 
     },
+    "Vos %lld documents gratuits sont utilisés" : {
+
+    },
+    "Vos documents et vos logements sont illimités, et le récapitulatif annuel est inclus." : {
+
+    },
     "Vos données ne s’ouvrent pas" : {
 
     },
+    "Vos données restent sur votre iPhone" : {
+
+    },
     "Vos quittances apparaîtront ici dès la première." : {
+
+    },
+    "Votre abonnement est actif" : {
+
+    },
+    "Votre achat attend une autorisation" : {
 
     },
     "Votre saisie est toujours à l’écran. Vérifiez l’espace libre de votre iPhone, puis réessayez." : {

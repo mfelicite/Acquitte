@@ -48,7 +48,7 @@ struct IssueView: View {
         .onChange(of: isEditingAmount) { _, isEditing in
             if !isEditing { model.formatAmount() }
         }
-        .onChange(of: model.share) { _, share in isEditingAmount = share == .part }
+        .onChange(of: model.share, initial: true) { _, share in isEditingAmount = share == .part }
         .sheet(item: $model.consent) { ConsentView(model: $0) }
         .deliverySheets(model.delivery)
         .alert("Le document est parti, mais il n’est pas enregistré", isPresented: $model.saveFailed) {

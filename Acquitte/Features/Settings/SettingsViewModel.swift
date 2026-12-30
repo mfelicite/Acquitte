@@ -14,12 +14,19 @@ final class SettingsViewModel: Identifiable {
 
     var homeForm: HomeFormModel?
     var landlordForm: LandlordFormModel?
+    var offer: OfferViewModel?
+    let reminders: Reminders
+    let lock: AppLock
 
     @ObservationIgnored private let store: RentalStore
+    @ObservationIgnored private let entitlements: Entitlements
     @ObservationIgnored private let today: CivilDate
 
-    init(store: RentalStore, today: CivilDate) {
+    init(store: RentalStore, reminders: Reminders, lock: AppLock, entitlements: Entitlements, today: CivilDate) {
         self.store = store
+        self.reminders = reminders
+        self.lock = lock
+        self.entitlements = entitlements
         self.today = today
     }
 
@@ -28,6 +35,22 @@ final class SettingsViewModel: Identifiable {
 
     var homes: [HomeRow] {
         store.homes.map { HomeRow(id: $0.id, name: $0.label, tenants: FrenchText.list($0.lease.tenantNames)) }
+    }
+
+    var plan: Plan? { entitlements.plan }
+    var freeDocumentsLeft: Int { entitlements.freeDocumentsLeft(store) ?? 0 }
+
+    /// Une saisie ou un achat est en cours.
+    var isBusy: Bool {
+        homeForm?.hasChanges == true || landlordForm?.hasChanges == true || offer?.isWorking == true || lock.isAuthenticating
+    }
+
+    func setReminders(_ isOn: Bool) async {
+        await reminders.setEnabled(isOn, store: store, today: today)
+    }
+
+    func openOffer() {
+        offer = OfferViewModel(entitlements: entitlements, store: store) { [weak self] in self?.offer = nil }
     }
 
     func editLandlord() {

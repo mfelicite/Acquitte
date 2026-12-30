@@ -33,6 +33,8 @@ public final class RentalStore {
     public private(set) var landlord: LandlordRecord?
     /// Tous les documents émis, du plus récent au plus ancien.
     public private(set) var documents: [IssuedReceipt] = []
+    /// Augmente à chaque enregistrement : un signal pour ce qui se recalcule, comme les rappels.
+    public private(set) var revision = 0
     private var payments: [PaymentKey: [PaymentEntry]] = [:]
 
     private struct PaymentKey: Hashable {
@@ -218,6 +220,7 @@ public final class RentalStore {
             throw error
         }
         try reload()
+        revision += 1
     }
 }
 

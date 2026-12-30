@@ -37,6 +37,9 @@ final class DocumentViewModel: Identifiable {
         return store.documents.current(homeID: receipt.homeID, period: receipt.period)?.id == documentID
     }
 
+    /// Quelque chose est en cours : on ne referme pas l'écran tout seul.
+    var isBusy: Bool { delivery.isActive || consent != nil || correction?.hasChanges == true }
+
     var canEmail: Bool { home?.delivery.canEmail == true }
     var tenants: String { FrenchText.list(home?.lease.tenantNames ?? []) }
 

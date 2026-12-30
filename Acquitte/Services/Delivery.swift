@@ -41,6 +41,9 @@ final class DeliveryModel {
     var failed = false
     private(set) var isPrinting = false
 
+    /// Mail, l'impression ou le partage est à l'écran.
+    var isActive: Bool { mail != nil || share != nil || isPrinting }
+
     @ObservationIgnored private let services: DeliveryServices
     @ObservationIgnored private let onDelivered: (DeliveryMethod) -> Void
 

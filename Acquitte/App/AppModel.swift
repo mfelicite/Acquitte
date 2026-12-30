@@ -12,17 +12,26 @@ final class AppModel {
     }
 
     private(set) var state = State.opening
+    let lock: AppLock
+    let entitlements: Entitlements
+    private let reminders: Reminders
 
     @ObservationIgnored private let makeStore: () throws -> RentalStore
 
-    init(makeStore: @escaping () throws -> RentalStore = { try RentalStore(.device) }) {
+    init(
+        lock: AppLock = AppLock(), entitlements: Entitlements = Entitlements(), reminders: Reminders = Reminders(),
+        makeStore: @escaping () throws -> RentalStore = { try RentalStore(.device) }
+    ) {
+        self.lock = lock
+        self.entitlements = entitlements
+        self.reminders = reminders
         self.makeStore = makeStore
     }
 
     func open() {
         if case .ready = state { return }
         do {
-            state = .ready(MainModel(store: try makeStore()))
+            state = .ready(MainModel(store: try makeStore(), reminders: reminders, lock: lock, entitlements: entitlements))
         } catch {
             state = .failed
         }

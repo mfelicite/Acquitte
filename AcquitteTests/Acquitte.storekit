@@ -1,0 +1,86 @@
+{
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+      {
+        "locale" : "fr_FR",
+        "policyText" : "",
+        "policyURL" : ""
+      }
+    ]
+  },
+  "identifier" : "2D7C9A14-5B0E-4F63-9C21-7E4A8D1B6F30",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "24.99",
+      "familyShareable" : false,
+      "internalID" : "6748000002",
+      "localizations" : [
+        {
+          "description" : "Documents et logements illimités, pour toujours.",
+          "displayName" : "Acquitte à vie",
+          "locale" : "fr_FR"
+        }
+      ],
+      "productID" : "fr.acquitte.avie",
+      "referenceName" : "Acquitte à vie",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "6748000000",
+    "_developerTeamID" : "",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "fr_FR",
+    "_storefront" : "FRA",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "21800001",
+      "localizations" : [
+
+      ],
+      "name" : "Acquitte",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "9.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6748000001",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Documents et logements illimités, récapitulatif annuel.",
+              "displayName" : "Acquitte annuel",
+              "locale" : "fr_FR"
+            }
+          ],
+          "productID" : "fr.acquitte.annuel",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Acquitte annuel",
+          "subscriptionGroupID" : "21800001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

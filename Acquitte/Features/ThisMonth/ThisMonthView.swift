@@ -5,6 +5,7 @@ import SwiftUI
 struct ThisMonthView: View {
     @Bindable var model: ThisMonthViewModel
     let onSettings: () -> Void
+    let onHomeFormClosed: () -> Void
 
     @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -40,9 +41,10 @@ struct ThisMonthView: View {
         .background(Color.paper)
         // Un loyer en retard payé quitte la liste.
         .sensoryFeedback(.success, trigger: lateRents.count) { old, new in new < old }
-        .sheet(item: $model.homeForm) { HomeFormView(model: $0) }
+        .sheet(item: $model.homeForm, onDismiss: onHomeFormClosed) { HomeFormView(model: $0) }
         .sheet(item: $model.issue) { IssueView(model: $0) }
         .sheet(item: $model.document) { DocumentView(model: $0) }
+        .sheet(item: $model.offer, onDismiss: model.offerClosed) { OfferView(model: $0) }
     }
 
     /// « Janvier 2027 », puis « 1 loyer sur 2 reçu » dès le premier.

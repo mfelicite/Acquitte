@@ -8,6 +8,7 @@ import Testing
 @Suite("Logique des écrans")
 struct ViewModelTests {
     private let store: RentalStore
+    private let system = FakeSystem()
     private let today = CivilDate(year: 2027, month: 1, day: 5)!
 
     init() throws {
@@ -28,7 +29,7 @@ struct ViewModelTests {
     }
 
     private func thisMonth(_ now: @escaping () -> Date) -> ThisMonthViewModel {
-        ThisMonthViewModel(store: store, now: now)
+        ThisMonthViewModel(store: store, entitlements: system.entitlements, services: system.services, now: now)
     }
 
     private func instant(_ day: CivilDate) -> Date {
@@ -145,7 +146,9 @@ struct ViewModelTests {
         let form = HomeFormModel(store: store, today: today)
         fill(form)
         #expect(form.proceed())
-        let settings = SettingsViewModel(store: store, today: today)
+        let settings = SettingsViewModel(
+            store: store, reminders: system.reminders, lock: system.lock, entitlements: system.entitlements, today: today
+        )
         #expect(settings.landlordName == "Claire Vasseur")
         settings.editHome(try #require(settings.homes.first).id)
         let edit = try #require(settings.homeForm)
@@ -162,11 +165,58 @@ struct ViewModelTests {
         struct Locked: Error {}
         var isLocked = true
         let store = store
-        let app = AppModel { if isLocked { throw Locked() } else { store } }
+        let app = AppModel(lock: system.lock, entitlements: system.entitlements, reminders: system.reminders) { if isLocked { throw Locked() } else { store } }
         app.open()
         guard case .failed = app.state else { Issue.record("L'échec doit se voir"); return }
         isLocked = false
         app.open()
         guard case .ready = app.state else { Issue.record("La seconde tentative doit aboutir"); return }
+    }
+
+    // MARK: Verrouillage
+
+    @Test("Le verrouillage s'allume avec Face ID, se ferme en quittant l'app, et ne se présente qu'une fois au retour")
+    func lock() async {
+        let lock = system.lock
+        lock.lock()
+        #expect(!lock.isLocked)
+        system.authentication = .cancelled
+        await lock.setEnabled(true)
+        #expect(!lock.isEnabled)
+        system.authentication = .success
+        await lock.setEnabled(true)
+        #expect(lock.isEnabled)
+        #expect(!lock.isLocked)
+
+        lock.lock()
+        #expect(lock.isLocked)
+        system.authentication = .cancelled
+        let count = system.authenticationCount
+        await lock.appear()
+        await lock.appear()
+        #expect(system.authenticationCount == count + 1)
+        #expect(lock.isLocked)
+        system.authentication = .failed
+        await lock.unlock()
+        #expect(lock.problem == .failed)
+        system.authentication = .success
+        await lock.unlock()
+        #expect(!lock.isLocked)
+        #expect(lock.problem == nil)
+        #expect(system.lock.isLocked)
+    }
+
+    @Test("Éteindre le verrouillage demande Face ID ; sans code sur l'iPhone, l'app l'explique")
+    func lockSettings() async {
+        let lock = system.lock
+        system.authentication = .unavailable
+        await lock.setEnabled(true)
+        #expect(lock.problem == .noPasscode)
+        #expect(!lock.isEnabled)
+        system.authentication = .success
+        await lock.setEnabled(true)
+        system.authentication = .failed
+        await lock.setEnabled(false)
+        #expect(lock.isEnabled)
     }
 }

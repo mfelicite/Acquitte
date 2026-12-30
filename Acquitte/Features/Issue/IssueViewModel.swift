@@ -43,11 +43,14 @@ final class IssueViewModel: Identifiable {
     /// La remise faite, tant que le document n'est pas enregistré.
     @ObservationIgnored private var pendingDelivery: DocumentDelivery?
 
-    init(store: RentalStore, home: Home, month: RentMonth, today: CivilDate, services: DeliveryServices, onIssued: @escaping () -> Void) {
+    init(
+        store: RentalStore, home: Home, month: RentMonth, today: CivilDate, share: Share = .all, services: DeliveryServices, onIssued: @escaping () -> Void
+    ) {
         self.store = store
         self.month = month
         self.today = today
         self.services = services
+        self.share = share
         self.onIssued = onIssued
         homeID = home.id
         homeName = home.label
@@ -69,6 +72,9 @@ final class IssueViewModel: Identifiable {
 
     /// Ce qui a été saisi ne se perd pas sans prévenir.
     var hasChanges: Bool { share == .part && !amountText.isEmpty }
+
+    /// Quelque chose est en cours : on ne referme pas l'écran tout seul.
+    var isBusy: Bool { hasChanges || delivery.isActive || consent != nil || saveFailed }
 
     private var newPayment: PaymentEntry? {
         let amount = share == .all ? remainingBefore : Money.parse(amountText)

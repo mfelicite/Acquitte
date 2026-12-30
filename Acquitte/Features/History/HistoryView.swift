@@ -30,6 +30,7 @@ struct HistoryView: View {
         .hidesContentUnderClock()
         .background(Color.paper)
         .sheet(item: $model.document) { DocumentView(model: $0) }
+        .sheet(item: $model.offer, onDismiss: model.offerClosed) { OfferView(model: $0) }
         .sheet(item: $model.share) { file in
             ShareSheet(file: file) { _ in model.shareFinished() }.ignoresSafeArea()
         }

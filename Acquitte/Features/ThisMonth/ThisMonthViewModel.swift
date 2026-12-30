@@ -44,7 +44,11 @@ final class ThisMonthViewModel {
     var homeForm: HomeFormModel?
     var issue: IssueViewModel?
     var document: DocumentViewModel?
+    var offer: OfferViewModel?
 
+    /// Ce que l'achat permettra de reprendre.
+    @ObservationIgnored private var waitingForPurchase: (() -> Void)?
+    @ObservationIgnored private let entitlements: Entitlements
     @ObservationIgnored private let store: RentalStore
     @ObservationIgnored private let services: DeliveryServices
     @ObservationIgnored private let calendar: Calendar
@@ -52,11 +56,13 @@ final class ThisMonthViewModel {
 
     init(
         store: RentalStore,
+        entitlements: Entitlements,
         services: DeliveryServices = .system,
         calendar: Calendar = Calendar(identifier: .gregorian),
         now: @escaping () -> Date = { .now }
     ) {
         self.store = store
+        self.entitlements = entitlements
         self.services = services
         self.calendar = calendar
         self.now = now
@@ -120,11 +126,46 @@ final class ThisMonthViewModel {
     }
 
     /// Le loyer du mois affiché, ou celui d'un mois passé.
-    func receiveRent(_ homeID: UUID, for latePeriod: Period? = nil) {
+    func receiveRent(_ homeID: UUID, for latePeriod: Period? = nil, share: IssueViewModel.Share = .all) {
         guard let home = store.home(homeID), let month = store.month(latePeriod ?? period, home: home) else { return }
-        issue = IssueViewModel(store: store, home: home, month: month, today: today, services: services) { [weak self] in
+        guard entitlements.canIssue(store) else {
+            waitingForPurchase = { [weak self] in self?.receiveRent(homeID, for: latePeriod, share: share) }
+            offer = OfferViewModel(entitlements: entitlements, store: store) { [weak self] in self?.offer = nil }
+            return
+        }
+        issue = IssueViewModel(store: store, home: home, month: month, today: today, share: share, services: services) { [weak self] in
             self?.issue = nil
         }
+    }
+
+    /// L'écran d'achat s'est refermé : si l'achat est fait, on reprend où l'on en était.
+    func offerClosed() {
+        if entitlements.canIssue(store) { waitingForPurchase?() }
+        waitingForPurchase = nil
+    }
+
+    /// La réponse à un rappel. Un loyer déjà payé montre son document.
+    func answer(_ answer: ReminderAnswer) {
+        guard let home = store.home(answer.rent.homeID), let month = store.month(answer.rent.period, home: home) else { return }
+        if !month.settlement.isFullyPaid {
+            receiveRent(home.id, for: answer.rent.period, share: answer.choice == .part ? .part : .all)
+        } else if let receipt = month.document {
+            open(receipt)
+        }
+    }
+
+    /// Une saisie, un envoi ou un achat est en cours.
+    var isBusy: Bool { homeForm?.hasChanges == true || issue?.isBusy == true || document?.isBusy == true || offer?.isWorking == true }
+
+    /// Referme ce qui est ouvert. `true` s'il y avait quelque chose.
+    func closeSheets() -> Bool {
+        let hadSheet = homeForm != nil || issue != nil || document != nil || offer != nil
+        waitingForPurchase = nil
+        homeForm = nil
+        issue = nil
+        document = nil
+        offer = nil
+        return hadSheet
     }
 
     func open(_ receipt: IssuedReceipt) {
