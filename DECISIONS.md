@@ -29,3 +29,11 @@ Choix faits sans demander, parce que la solution la plus simple suffit. Chacun p
 22. **Date d'entrée proposée : le 1er du mois en cours**, pour qu'un locataire déjà en place doive le mois entier.
 23. **Ce qui attend.** La carte n'a ni perforation ni « Loyer reçu », l'accueil n'a pas la barre « Ce mois / Historique » (phase 4), et Réglages n'a pas la section App (phase 5). Aucun bouton inactif en attendant.
 24. **Bail hors du mois.** La carte reste, avec « Aucun loyer ce mois-ci ».
+
+## Phase 3
+
+25. **Package `AcquitteDocuments`.** Il met en page et produit le PDF. Le texte reste rédigé par `AcquitteCore`.
+26. **La feuille est celle de la maquette**, dessinée à 420 points de large puis agrandie en A4. Texte vectoriel, polices intégrées au fichier. Seul écart : la signature est alignée sur la colonne du locataire.
+27. **Toujours une page.** Un document très long est réduit par petits pas, jusqu'à 8 points au minimum pour le texte courant. Au-delà, le PDF est refusé plutôt que tronqué.
+28. **Pas encore visible dans l'app.** Un document naît de « Loyer reçu », en phase 4. En attendant, des exemples sont fournis à part, et l'app ne montre rien de factice.
+29. **Cible `AcquitteTests`**, créée par Matthieu, ramenée à iOS 18 et Swift 6 comme l'app.

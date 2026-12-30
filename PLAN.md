@@ -15,7 +15,8 @@ Acquitte/
 ├─ Packages/
 │  ├─ AcquitteCore/       règles métier, sans SwiftUI ni données (phase 1)
 │  ├─ AcquitteDesign/     couleurs, espacements, composants partagés (phase 1)
-│  └─ AcquitteData/       SwiftData, CloudKit, fichiers protégés (phase 2)
+│  ├─ AcquitteData/       SwiftData, CloudKit, fichiers protégés (phase 2)
+│  └─ AcquitteDocuments/  mise en page et PDF des documents (phase 3)
 ├─ Acquitte/              dossier synchronisé de l'app
 │  ├─ App/                point d'entrée, navigation, mode tournage
 │  ├─ Features/<Écran>/   une vue et son ViewModel
