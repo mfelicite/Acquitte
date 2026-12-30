@@ -12,7 +12,8 @@ final class AppModel {
     }
 
     private(set) var state = State.opening
-    let lock: AppLock
+    private let lock: AppLock
+    let curtain: LockCurtain
     let entitlements: Entitlements
     private let reminders: Reminders
 
@@ -23,6 +24,7 @@ final class AppModel {
         makeStore: @escaping () throws -> RentalStore = { try RentalStore(.device) }
     ) {
         self.lock = lock
+        curtain = LockCurtain(lock: lock)
         self.entitlements = entitlements
         self.reminders = reminders
         self.makeStore = makeStore

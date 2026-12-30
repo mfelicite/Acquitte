@@ -5,7 +5,14 @@ import SwiftUI
 struct AcquitteApp: App {
     /// Reçoit les réponses aux rappels, même quand elles lancent l'app.
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var model = AppModel()
+    @State private var model = Self.makeModel()
+
+    private static func makeModel() -> AppModel {
+        #if DEBUG
+        if let demo = DemoMode.current { return demo.makeAppModel() }
+        #endif
+        return AppModel()
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -18,22 +25,15 @@ struct AcquitteApp: App {
 private struct RootView: View {
     let model: AppModel
 
-    @Environment(\.scenePhase) private var scenePhase
-    @State private var lockWindow = LockWindow()
-
     var body: some View {
         content
+            .onAppear {
+                model.curtain.start()
+                #if DEBUG
+                DemoMode.current?.showStopwatch()
+                #endif
+            }
             .task { await model.entitlements.start() }
-            .onChange(of: model.lock.isLocked, initial: true) { _, isLocked in
-                if isLocked { lockWindow.show(model.lock) } else { lockWindow.hide() }
-            }
-            .onChange(of: scenePhase, initial: true) { _, phase in
-                switch phase {
-                case .background: model.lock.lock()
-                case .active: Task { await model.lock.appear() }
-                default: break
-                }
-            }
     }
 
     @ViewBuilder private var content: some View {

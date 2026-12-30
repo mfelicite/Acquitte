@@ -56,7 +56,8 @@ struct SettingsView: View {
                 Button("Autoriser les notifications") {
                     if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
                 }
-                .formAction()
+                .foregroundStyle(Color.ink)
+                .listRowBackground(Color.card)
             }
             toggle(lockTitle, isOn: model.lock.isEnabled, problem: model.lock.problem?.text, set: model.lock.setEnabled)
                 .disabled(model.lock.isAuthenticating)
@@ -81,10 +82,8 @@ struct SettingsView: View {
                 title.foregroundStyle(Color.graphite)
             }
             .tint(.action)
-            .frame(minHeight: 44)
             if let problem { FormProblem(problem).padding(.bottom, Spacing.xs) }
         }
-        .listRowInsets(EdgeInsets(top: Spacing.xxs, leading: Spacing.m, bottom: Spacing.xxs, trailing: Spacing.m))
         .listRowBackground(problem == nil ? Color.card : Color.attentionWash)
     }
 

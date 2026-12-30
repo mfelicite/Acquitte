@@ -46,7 +46,12 @@ struct RentCardView: View {
         try? await Task.sleep(for: .milliseconds(400))
         guard !Task.isCancelled else { return }
         withAnimation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.25)) { shown = card.status }
-        if isPaid && !wasPaid { celebrations += 1 }
+        if isPaid && !wasPaid {
+            celebrations += 1
+            #if DEBUG
+            DemoMode.current?.rentReceived()
+            #endif
+        }
     }
 
     // MARK: La souche

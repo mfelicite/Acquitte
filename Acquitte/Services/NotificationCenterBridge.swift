@@ -93,16 +93,25 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         return true
     }
 
-    nonisolated func userNotificationCenter(
-        _ center: UNUserNotificationCenter, willPresent notification: UNNotification
-    ) async -> UNNotificationPresentationOptions {
-        [.banner, .list, .sound]
+    // Les formes à bloc de fin, et non `async` : UIKit exige que la fin soit annoncée sur le fil principal.
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.banner, .list, .sound])
     }
 
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
         let request = response.notification.request
-        guard let rent = RentKey(text: request.identifier) else { return }
-        await respond(response.actionIdentifier, rent: rent, title: request.content.title, body: request.content.body)
+        guard let rent = RentKey(text: request.identifier) else { return completionHandler() }
+        let action = response.actionIdentifier
+        Task {
+            await respond(action, rent: rent, title: request.content.title, body: request.content.body)
+            completionHandler()
+        }
     }
 
     private func respond(_ action: String, rent: RentKey, title: String, body: String) async {
