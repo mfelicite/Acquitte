@@ -11,6 +11,7 @@ struct AcquitteApp: App {
     private static func makeModel() -> AppModel {
         #if DEBUG
         if let model = DemoMode.makeAppModel() { return model }
+        SyncLog.start()
         if ProcessInfo.processInfo.arguments.contains("-cloudkit-schema") {
             do {
                 try CloudKitSchema.initialize()

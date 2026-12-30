@@ -7,6 +7,7 @@
 	<key>com.apple.developer.icloud-container-identifiers</key>
 	<array>
 		<string>iCloud.fr.acquitte</string>
+		<string>iCloud.fr.acquitte.documents</string>
 	</array>
 	<key>com.apple.developer.icloud-services</key>
 	<array>

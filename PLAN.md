@@ -78,7 +78,7 @@ Ajoutés après la phase 5, à la demande de Matthieu : la première ouverture, 
 **Une fois les identifiants confirmés**, cible Acquitte, Signing & Capabilities :
 
 1. Bundle Identifier : `fr.acquitte.app`.
-2. iCloud : cocher CloudKit, conteneurs `iCloud.fr.acquitte` (fait) et `iCloud.fr.acquitte.documents` (signature et PDF).
+2. iCloud : cocher CloudKit, conteneurs `iCloud.fr.acquitte` et `iCloud.fr.acquitte.documents` (signature et PDF), faits.
 3. (Fait) Background Modes : cocher Remote notifications.
 4. App Groups : `group.fr.acquitte`.
 
