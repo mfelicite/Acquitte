@@ -13,7 +13,7 @@ Textes prêts à coller dans App Store Connect (langue principale : français). 
 | Classification par âge | 4+ : répondre « Non » ou « Aucun » partout |
 | Prix de l'app | Gratuit, avec achats intégrés |
 | Disponibilité | France : les documents suivent le droit français |
-| Copyright | 2026, votre nom ou votre société : **à compléter** |
+| Copyright | 2026 Matthieu Felicite |
 | URL d'assistance | https://claude.ai/artifact/1c6uzC3NeB5us3wXcrg4JM#assistance |
 | URL de confidentialité | https://claude.ai/artifact/1c6uzC3NeB5us3wXcrg4JM |
 
