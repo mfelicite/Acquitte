@@ -96,3 +96,12 @@ Choix faits sans demander, parce que la solution la plus simple suffit. Chacun p
 74. **Numéro en double.** Deux iPhone hors ligne peuvent attribuer le même. Un document émis ne change jamais : l'historique signale les deux, et « Corriger » en crée un nouveau, même sans autre changement.
 75. **Versements d'un mois** : ceux du document en vigueur, pour que deux iPhone hors ligne ne comptent pas deux fois le même loyer. L'autre document reste dans l'historique.
 76. **Schéma CloudKit.** Lancer l'app en Debug avec `-cloudkit-schema`, sur un appareil connecté à iCloud, crée le schéma complet en développement, dans les deux conteneurs. Le passage en production est définitif et se fait à la main dans la console, avec l'accord de Matthieu.
+
+## Publication
+
+77. **Icône** au format Icon Composer (`AppIcon.icon`) : une seule source pour les versions claire, sombre et teintée.
+78. **Captures sur données fictives**, avec `-captures` : en mémoire, au 5 janvier 2027, en Debug seulement. Le rappel montré est le vrai, déclenché plus tôt. Les captures ne tournent qu'à la demande.
+79. **Titres des images** en Bricolage Grotesque (licence OFL). Cette police n'est pas dans l'app.
+80. **Nom sur l'App Store** : « Acquitte : quittance de loyer », 29 caractères. Le sous-titre et les mots-clés sont ceux du cahier des charges.
+81. **Une seule page web** pour la confidentialité et l'assistance (`Design/Confidentialite/index.html`), sans script ni ressource extérieure.
+82. **Chiffrement.** `ITSAppUsesNonExemptEncryption` vaut `false` : l'app n'utilise que le chiffrement d'iOS.

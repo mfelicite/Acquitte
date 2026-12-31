@@ -48,8 +48,8 @@ extension NotificationServices {
 }
 
 /// Un rappel tel qu'iOS le montre : le jour dit à 18 h, avec trois réponses.
-private enum RentNotification {
-    static let category = "rent"
+enum RentNotification {
+    nonisolated static let category = "rent"
     static let all = "all"
     static let part = "part"
     static let notYet = "notYet"

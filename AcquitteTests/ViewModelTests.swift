@@ -307,7 +307,7 @@ struct ViewModelTests {
         struct Locked: Error {}
         var isLocked = true
         let store = store
-        let app = AppModel(lock: system.lock, entitlements: system.entitlements, reminders: system.reminders) { if isLocked { throw Locked() } else { store } }
+        let app = AppModel(lock: system.lock, entitlements: system.entitlements, reminders: system.reminders, makeStore: { if isLocked { throw Locked() } else { store } })
         app.open()
         guard case .failed = app.state else { Issue.record("L'échec doit se voir"); return }
         isLocked = false

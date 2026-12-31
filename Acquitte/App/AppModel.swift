@@ -22,11 +22,12 @@ final class AppModel {
     private let reminders: Reminders
     private let widget: WidgetUpdates
 
+    @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let makeStore: () throws -> RentalStore
 
     init(
         lock: AppLock = AppLock(), entitlements: Entitlements = Entitlements(), reminders: Reminders = Reminders(),
-        widget: WidgetUpdates = .system,
+        widget: WidgetUpdates = .system, now: @escaping () -> Date = { .now },
         makeStore: @escaping () throws -> RentalStore = { try RentalStore(.device) }
     ) {
         self.lock = lock
@@ -34,6 +35,7 @@ final class AppModel {
         self.entitlements = entitlements
         self.reminders = reminders
         self.widget = widget
+        self.now = now
         self.makeStore = makeStore
     }
 
@@ -45,7 +47,7 @@ final class AppModel {
         do {
             let store = try makeStore()
             if store.landlord == nil {
-                let today = CivilDate(.now, calendar: Calendar(identifier: .gregorian))
+                let today = CivilDate(now(), calendar: Calendar(identifier: .gregorian))
                 state = .welcoming(OnboardingModel(store: store, today: today) { [weak self] in
                     guard let self, isWelcoming else { return }
                     start(store)
@@ -59,7 +61,7 @@ final class AppModel {
     }
 
     private func start(_ store: RentalStore) {
-        state = .ready(MainModel(store: store, reminders: reminders, lock: lock, entitlements: entitlements, widget: widget))
+        state = .ready(MainModel(store: store, reminders: reminders, lock: lock, entitlements: entitlements, widget: widget, now: now))
     }
 
     var isWelcoming: Bool { if case .welcoming = state { true } else { false } }

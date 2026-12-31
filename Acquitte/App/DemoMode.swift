@@ -23,13 +23,13 @@ final class DemoMode {
 
     /// L'app en mémoire : pleine pour le tournage, vide (argument `-empty`) pour le test du parcours complet.
     static func makeAppModel() -> AppModel? {
+        if ProcessInfo.processInfo.arguments.contains("-captures") { return StoreCaptures.makeAppModel() }
         let isEmpty = ProcessInfo.processInfo.arguments.contains("-empty")
         guard current != nil || isEmpty else { return nil }
         let defaults = UserDefaults(suiteName: "demo") ?? .standard
         defaults.removePersistentDomain(forName: "demo")
-        let silent = NotificationServices(permission: { .allowed }, askPermission: {}, replacePending: { _, _ in })
         return AppModel(
-            lock: AppLock(defaults: defaults), reminders: Reminders(system: silent, defaults: defaults),
+            lock: AppLock(defaults: defaults), reminders: Reminders(system: .silent, defaults: defaults),
             widget: WidgetUpdates { _ in }, makeStore: { isEmpty ? try RentalStore(.memory) : try makeStore() }
         )
     }
@@ -47,9 +47,9 @@ final class DemoMode {
         self.window = window
     }
 
-    private static func makeStore() throws -> RentalStore {
+    static func makeStore(addedOn added: Date = .now) throws -> RentalStore {
         let store = try RentalStore(.memory)
-        let today = CivilDate(.now, calendar: Calendar(identifier: .gregorian))
+        let today = CivilDate(added, calendar: Calendar(identifier: .gregorian))
         let landlord = LandlordIdentity(
             name: "Claire Vasseur", kind: .person, address: PostalAddress(street: "8 rue du Moulin", city: "69003 Lyon")
         )
@@ -64,7 +64,7 @@ final class DemoMode {
             let terms = LeaseTerms(rent: rent, charges: charges, chargesKind: .provision, dueDay: 5, start: today.period.firstDay)
             try store.saveHome(
                 id: nil, label: label, address: PostalAddress(street: street, city: city),
-                lease: LeaseDetails(tenantNames: tenants, email: email, emailConsentOn: today, terms: terms)
+                lease: LeaseDetails(tenantNames: tenants, email: email, emailConsentOn: today, terms: terms), now: added
             )
         }
     }

@@ -20,7 +20,7 @@
       "internalID" : "6748000002",
       "localizations" : [
         {
-          "description" : "Documents et logements illimités, pour toujours.",
+          "description" : "Documents et logements illimités à vie",
           "displayName" : "Acquitte à vie",
           "locale" : "fr_FR"
         }
@@ -62,7 +62,7 @@
           "introductoryOffer" : null,
           "localizations" : [
             {
-              "description" : "Documents et logements illimités, récapitulatif annuel.",
+              "description" : "Documents illimités et récapitulatif annuel",
               "displayName" : "Acquitte annuel",
               "locale" : "fr_FR"
             }
