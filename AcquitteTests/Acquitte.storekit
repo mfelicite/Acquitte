@@ -67,7 +67,7 @@
               "locale" : "fr_FR"
             }
           ],
-          "productID" : "fr.acquitte.annuel",
+          "productID" : "fr.acquitte.abonnement.annuel",
           "recurringSubscriptionPeriod" : "P1Y",
           "referenceName" : "Acquitté annuel",
           "subscriptionGroupID" : "21800001",

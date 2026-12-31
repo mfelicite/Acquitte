@@ -103,7 +103,7 @@ Dans `Images/`, à déposer dans cet ordre. `iPhone-6.3` (1206 × 2622) est la t
 | Champ | Abonnement | Achat unique |
 | --- | --- | --- |
 | Type | Abonnement auto-renouvelable | Non consommable |
-| Identifiant | `fr.acquitte.annuel` | `fr.acquitte.avie` |
+| Identifiant | `fr.acquitte.abonnement.annuel` | `fr.acquitte.avie` |
 | Nom de référence | Acquitté annuel | Acquitté à vie |
 | Groupe d'abonnements | Acquitté | |
 | Durée | 1 an | |

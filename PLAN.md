@@ -97,7 +97,7 @@ Ajoutés après la phase 5, à la demande de Matthieu : la première ouverture, 
 | App | `fr.acquitte.app` |
 | Groupe | `group.fr.acquitte` |
 | Conteneurs iCloud | `iCloud.fr.acquitte`, `iCloud.fr.acquitte.documents` |
-| Abonnement annuel | `fr.acquitte.annuel` |
+| Abonnement annuel | `fr.acquitte.abonnement.annuel` |
 | Achat unique | `fr.acquitte.avie` |
 
 **Avant TestFlight : le schéma iCloud**

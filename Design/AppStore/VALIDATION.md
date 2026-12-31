@@ -16,7 +16,7 @@ E-MAIL
 Sending by e-mail opens the system Mail composer. French law requires the tenant's agreement, so the app first asks for the date of that agreement.
 
 IN-APP PURCHASES
-The first 3 documents are free. The purchase screen opens when creating a 4th document. It is always available from the settings button (top right), then "Mon achat". Products: fr.acquitte.annuel (yearly subscription) and fr.acquitte.avie (one-time purchase). "Restaurer mes achats" is on the same screen. Sharing the yearly summary (PDF or CSV) is part of the purchase.
+The first 3 documents are free. The purchase screen opens when creating a 4th document. It is always available from the settings button (top right), then "Mon achat". Products: fr.acquitte.abonnement.annuel (yearly subscription) and fr.acquitte.avie (one-time purchase). "Restaurer mes achats" is on the same screen. Sharing the yearly summary (PDF or CSV) is part of the purchase.
 
 NOTIFICATIONS
 Permission is requested after the first home is added, never at launch. On the rent due day at 18:00, a local notification asks whether the rent was received. To see it, set a home's due day to today before 18:00.

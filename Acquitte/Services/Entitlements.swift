@@ -7,7 +7,7 @@ import UIKit
 
 /// Les deux façons d'acheter Acquitte.
 enum Plan: String, CaseIterable {
-    case yearly = "fr.acquitte.annuel"
+    case yearly = "fr.acquitte.abonnement.annuel"
     case lifetime = "fr.acquitte.avie"
 }
 
