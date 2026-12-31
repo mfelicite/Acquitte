@@ -4,16 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Acquitte : confidentialité et assistance</title>
+<meta name="claude:search" content="Politique de confidentialité et page d’assistance d’Acquitte, une app iPhone qui crée des quittances de loyer. Explique où sont les données, comment les supprimer, et comment joindre l’assistance. Page de texte simple, claire ou sombre.">
 <style>
-  :root { color-scheme: light dark; --page: #fbfaff; --text: #2a2a2a; --soft: #5c5870; --ink: #1f22d6; --rule: #dcdae8; }
-  @media (prefers-color-scheme: dark) { :root { --page: #14131c; --text: #f0eff7; --soft: #b0adc2; --ink: #a9abff; --rule: #35333f; } }
+  :root { color-scheme: light dark; --page: light-dark(#fbfaff, #14131c); --text: light-dark(#2a2a2a, #f0eff7); --soft: light-dark(#5c5870, #b0adc2); --ink: light-dark(#1f22d6, #a9abff); --rule: light-dark(#dcdae8, #35333f); }
+  :root[data-theme=light] { color-scheme: light; }
+  :root[data-theme=dark] { color-scheme: dark; }
   body { margin: 0; background: var(--page); color: var(--text); font: 1.0625rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
   main { max-width: 40rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
   h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .5rem; }
   h2 { font-size: 1.25rem; margin: 2.25rem 0 .5rem; }
   h3 { font-size: 1.0625rem; margin: 1.5rem 0 .25rem; }
   p { margin: 0 0 .75rem; }
-  a { color: var(--ink); }
+  a { color: var(--ink); overflow-wrap: anywhere; }
   .date, footer { color: var(--soft); }
   #assistance { border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 2.25rem; font-size: 1.5rem; }
 </style>

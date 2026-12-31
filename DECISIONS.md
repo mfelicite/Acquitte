@@ -103,6 +103,6 @@ Choix faits sans demander, parce que la solution la plus simple suffit. Chacun p
 78. **Captures sur données fictives**, avec `-captures` : en mémoire, au 5 janvier 2027, en Debug seulement. Le rappel montré est le vrai, déclenché plus tôt. Les captures ne tournent qu'à la demande.
 79. **Titres des images** en Bricolage Grotesque (licence OFL). Cette police n'est pas dans l'app.
 80. **Nom sur l'App Store** : « Acquitte : quittance de loyer », 29 caractères. Le sous-titre et les mots-clés sont ceux du cahier des charges.
-81. **Une seule page web** pour la confidentialité et l'assistance (`Design/Confidentialite/index.html`), sans script ni ressource extérieure.
+81. **Une seule page web** pour la confidentialité et l'assistance (`Design/Confidentialite/index.html`), sans script ni ressource extérieure.  Hébergée sur une page Claude, au choix de Matthieu ; elle doit être partagée publiquement pour qu'Apple puisse l'ouvrir.
 82. **Chiffrement.** `ITSAppUsesNonExemptEncryption` vaut `false` : l'app n'utilise que le chiffrement d'iOS.
 83. **Couvertures de la fiche.** Une image pour l'en-tête, avec une seule idée, et une pour la recherche, avec le vrai écran, plutôt qu'une image universelle. Les images des achats n'ont ni texte ni capture, selon les règles d'Apple.

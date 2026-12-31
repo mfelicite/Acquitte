@@ -14,8 +14,8 @@ Textes prêts à coller dans App Store Connect (langue principale : français). 
 | Prix de l'app | Gratuit, avec achats intégrés |
 | Disponibilité | France : les documents suivent le droit français |
 | Copyright | 2026, votre nom ou votre société : **à compléter** |
-| URL d'assistance | https://mfelicite.github.io/acquitte-site/#assistance |
-| URL de confidentialité | https://mfelicite.github.io/acquitte-site/ |
+| URL d'assistance | https://claude.ai/artifact/1c6uzC3NeB5us3wXcrg4JM#assistance |
+| URL de confidentialité | https://claude.ai/artifact/1c6uzC3NeB5us3wXcrg4JM |
 
 ## Mots-clés
 
