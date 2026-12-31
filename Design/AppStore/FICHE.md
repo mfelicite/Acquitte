@@ -1,4 +1,6 @@
-# Fiche App Store : Acquitte
+# Fiche App Store : Acquitté
+
+Le nom public est « Acquitté ». Les identifiants (`fr.acquitte…`) restent sans accent.
 
 Textes prêts à coller dans App Store Connect (langue principale : français). `python3 Design/AppStore/verifier.py` contrôle les longueurs.
 
@@ -6,7 +8,7 @@ Textes prêts à coller dans App Store Connect (langue principale : français). 
 
 | Champ | Valeur |
 | --- | --- |
-| Nom | Acquitte : quittance de loyer |
+| Nom | Acquitté : quittance de loyer |
 | Sous-titre | Reçu PDF signé pour bailleur |
 | Identifiant | `fr.acquitte.app` |
 | Catégorie principale | Finance |
@@ -34,7 +36,7 @@ Le loyer est arrivé ? Touchez « Loyer reçu » : la quittance est prête, à e
 ```
 Votre locataire veut sa quittance ? Elle est déjà prête.
 
-Acquitte fait une seule chose : la quittance de loyer. Vous touchez « Loyer reçu », le PDF signé est prêt à partir.
+Acquitté fait une seule chose : la quittance de loyer. Vous touchez « Loyer reçu », le PDF signé est prêt à partir.
 
 LA QUITTANCE EN QUELQUES SECONDES
 • Saisissez votre logement une fois : adresse, locataires, loyer, charges, jour du loyer.
@@ -44,7 +46,7 @@ LA QUITTANCE EN QUELQUES SECONDES
 DES DOCUMENTS JUSTES
 • Une page A4 sobre, lisible en noir et blanc.
 • Loyer et charges séparés, total en chiffres et en lettres.
-• Loyer payé en partie ? Acquitte crée un reçu de paiement partiel, jamais une quittance. Quand le reste arrive, la quittance annule le reçu.
+• Loyer payé en partie ? Acquitté crée un reçu de paiement partiel, jamais une quittance. Quand le reste arrive, la quittance annule le reçu.
 • Aide au logement : la part versée directement au bailleur est indiquée.
 • Entrée ou sortie en cours de mois : le loyer est calculé au nombre de jours.
 • Une erreur ? Le nouveau document annule et remplace l'ancien, qui reste dans l'historique.
@@ -70,7 +72,7 @@ GRATUIT, PUIS À VOTRE CHOIX
 
 L'abonnement dure un an et se renouvelle automatiquement, sauf résiliation au moins 24 heures avant la fin de la période, dans les réglages de votre compte Apple.
 
-Acquitte ne remplace pas un conseil juridique.
+Acquitté ne remplace pas un conseil juridique.
 
 Conditions d'utilisation : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
@@ -78,7 +80,7 @@ Conditions d'utilisation : https://www.apple.com/legal/internet-services/itunes/
 ## Nouveautés de la version 1.0
 
 ```
-Première version d'Acquitte.
+Première version d'Acquitté.
 ```
 
 ## Couvertures
@@ -102,14 +104,14 @@ Dans `Images/`, à déposer dans cet ordre. `iPhone-6.3` (1206 × 2622) est la t
 | --- | --- | --- |
 | Type | Abonnement auto-renouvelable | Non consommable |
 | Identifiant | `fr.acquitte.annuel` | `fr.acquitte.avie` |
-| Nom de référence | Acquitte annuel | Acquitte à vie |
-| Groupe d'abonnements | Acquitte | |
+| Nom de référence | Acquitté annuel | Acquitté à vie |
+| Groupe d'abonnements | Acquitté | |
 | Durée | 1 an | |
 | Prix (France) | 9,99 € | 24,99 € |
-| Nom affiché | Acquitte annuel | Acquitte à vie |
+| Nom affiché | Acquitté annuel | Acquitté à vie |
 | Description | Documents illimités et récapitulatif annuel | Documents et logements illimités à vie |
 | Image promotionnelle (1024 × 1024) | `Achats/annuel.png` | `Achats/a-vie.png` |
-| Capture pour la validation | `Captures/iPhone-6.3/achat.png` | la même |
+| Capture pour la validation | `Captures/achat.png` | la même |
 
 ## Confidentialité de l'app
 

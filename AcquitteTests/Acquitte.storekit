@@ -21,12 +21,12 @@
       "localizations" : [
         {
           "description" : "Documents et logements illimités à vie",
-          "displayName" : "Acquitte à vie",
+          "displayName" : "Acquitté à vie",
           "locale" : "fr_FR"
         }
       ],
       "productID" : "fr.acquitte.avie",
-      "referenceName" : "Acquitte à vie",
+      "referenceName" : "Acquitté à vie",
       "type" : "NonConsumable"
     }
   ],
@@ -46,7 +46,7 @@
       "localizations" : [
 
       ],
-      "name" : "Acquitte",
+      "name" : "Acquitté",
       "subscriptions" : [
         {
           "adHocOffers" : [
@@ -63,13 +63,13 @@
           "localizations" : [
             {
               "description" : "Documents illimités et récapitulatif annuel",
-              "displayName" : "Acquitte annuel",
+              "displayName" : "Acquitté annuel",
               "locale" : "fr_FR"
             }
           ],
           "productID" : "fr.acquitte.annuel",
           "recurringSubscriptionPeriod" : "P1Y",
-          "referenceName" : "Acquitte annuel",
+          "referenceName" : "Acquitté annuel",
           "subscriptionGroupID" : "21800001",
           "type" : "RecurringSubscription",
           "winbackOffers" : [

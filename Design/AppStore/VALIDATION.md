@@ -3,7 +3,7 @@
 À coller dans App Store Connect, champ « Notes » de App Review. En anglais, la langue des équipes d'Apple.
 
 ```
-Acquitte creates French rent receipts ("quittances de loyer") for private landlords. The app is in French. No account or sign-in is needed.
+Acquitté creates French rent receipts ("quittances de loyer") for private landlords. The app is in French. No account or sign-in is needed.
 
 MAIN FLOW (about 2 minutes)
 1. First launch: tap "Commencer". The trial card is only an example. Tap "Continuer", enter any name, then any street and city, then draw a signature and tap "Terminer" (or skip it with "Plus tard").

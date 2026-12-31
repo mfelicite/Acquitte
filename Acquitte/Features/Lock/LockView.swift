@@ -15,7 +15,7 @@ struct LockView: View {
                 .foregroundStyle(Color.ink)
                 .accessibilityHidden(true)
             if lock.isLocked {
-                Text("Acquitte est verrouillé").font(.title2.bold()).foregroundStyle(Color.graphite)
+                Text("Acquitté est verrouillé").font(.title2.bold()).foregroundStyle(Color.graphite)
                 if let problem = lock.problem { FormProblem(problem.text) }
             }
             Spacer()

@@ -24,7 +24,7 @@ struct OfferView: View {
                 .frame(maxWidth: .infinity)
             }
             .background(Color.paper)
-            .navigationTitle("Acquitte")
+            .navigationTitle("Acquitté")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -132,7 +132,7 @@ struct OfferView: View {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 switch plan {
                 case .yearly: Text("Votre abonnement est actif").font(.title2.bold())
-                case .lifetime: Text("Acquitte est à vous").font(.title2.bold())
+                case .lifetime: Text("Acquitté est à vous").font(.title2.bold())
                 }
                 Text("Vos documents et vos logements sont illimités, et le récapitulatif annuel est inclus.")
             }
@@ -158,7 +158,7 @@ struct OfferView: View {
         switch model.message {
         case .pending: Text("Il se débloquera tout seul dès qu’elle sera donnée.")
         case .purchaseFailed, .restoreFailed: Text("Vérifiez votre connexion, puis réessayez.")
-        case .nothingToRestore: Text("Ce compte Apple n’a pas d’achat Acquitte en cours.")
+        case .nothingToRestore: Text("Ce compte Apple n’a pas d’achat Acquitté en cours.")
         case nil: Text(verbatim: "")
         }
     }
@@ -217,10 +217,10 @@ struct PrivacyView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.m) {
                 Text("Vos données restent chez vous").font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                Text("Acquitte n’a ni serveur, ni compte, ni outil de suivi. Vos logements, vos locataires, vos documents et votre signature sont enregistrés sur cet iPhone.")
-                Text("Si iCloud est activé pour Acquitte, une copie est gardée dans votre espace iCloud privé, pour vos autres iPhone. Nous n’y avons pas accès.")
+                Text("Acquitté n’a ni serveur, ni compte, ni outil de suivi. Vos logements, vos locataires, vos documents et votre signature sont enregistrés sur cet iPhone.")
+                Text("Si iCloud est activé pour Acquitté, une copie est gardée dans votre espace iCloud privé, pour vos autres iPhone. Nous n’y avons pas accès.")
                 Text("Un document ne quitte l’iPhone que lorsque vous l’envoyez, l’imprimez ou le partagez.")
-                Text("Les achats passent par l’App Store. Acquitte sait seulement si un achat est en cours.")
+                Text("Les achats passent par l’App Store. Acquitté sait seulement si un achat est en cours.")
             }
             .foregroundStyle(Color.graphite)
             .padding(Spacing.m)

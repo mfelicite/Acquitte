@@ -106,3 +106,4 @@ Choix faits sans demander, parce que la solution la plus simple suffit. Chacun p
 81. **Une seule page web** pour la confidentialité et l'assistance (`Design/Confidentialite/index.html`), sans script ni ressource extérieure.  Hébergée sur une page Claude, au choix de Matthieu ; elle doit être partagée publiquement pour qu'Apple puisse l'ouvrir.
 82. **Chiffrement.** `ITSAppUsesNonExemptEncryption` vaut `false` : l'app n'utilise que le chiffrement d'iOS.
 83. **Couvertures de la fiche.** Une image pour l'en-tête, avec une seule idée, et une pour la recherche, avec le vrai écran, plutôt qu'une image universelle. Les images des achats n'ont ni texte ni capture, selon les règles d'Apple.
+84. **Nom public : « Acquitté »**, avec l'accent, au choix de Matthieu : sous l'icône, dans l'app, sur la fiche et pour les achats. Le projet, les identifiants et les conteneurs restent « acquitte ». La n° 80 devient « Acquitté : quittance de loyer ».

@@ -64,7 +64,7 @@ struct RoundupWidgetView: View {
             } else {
                 Image(systemName: "house").font(.title).accessibilityHidden(true)
                 Spacer(minLength: Spacing.xs)
-                (roundup == nil ? Text("Ouvrez Acquitte pour voir vos loyers") : Text("Aucun loyer ce mois-ci")).font(.headline)
+                (roundup == nil ? Text("Ouvrez Acquitté pour voir vos loyers") : Text("Aucun loyer ce mois-ci")).font(.headline)
             }
         }
         .foregroundStyle(Color.onBright)

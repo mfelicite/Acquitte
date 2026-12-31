@@ -135,16 +135,16 @@
     "Acheter pour %@" : {
 
     },
-    "Acquitte" : {
+    "Acquitté" : {
 
     },
-    "Acquitte est à vous" : {
+    "Acquitté est à vous" : {
 
     },
-    "Acquitte est verrouillé" : {
+    "Acquitté est verrouillé" : {
 
     },
-    "Acquitte n’a ni serveur, ni compte, ni outil de suivi. Vos logements, vos locataires, vos documents et votre signature sont enregistrés sur cet iPhone." : {
+    "Acquitté n’a ni serveur, ni compte, ni outil de suivi. Vos logements, vos locataires, vos documents et votre signature sont enregistrés sur cet iPhone." : {
 
     },
     "Adresse" : {
@@ -219,7 +219,7 @@
     "Bailleur" : {
 
     },
-    "Ce compte Apple n’a pas d’achat Acquitte en cours." : {
+    "Ce compte Apple n’a pas d’achat Acquitté en cours." : {
 
     },
     "Ce document arrive d’iCloud" : {
@@ -532,7 +532,7 @@
     "Les %@ en trop restent affichés en avance." : {
 
     },
-    "Les achats passent par l’App Store. Acquitte sait seulement si un achat est en cours." : {
+    "Les achats passent par l’App Store. Acquitté sait seulement si un achat est en cours." : {
 
     },
     "Les charges sont indiquées à part sur la quittance." : {
@@ -541,7 +541,7 @@
     "Les noms et les adresses ne tiennent pas sur une page. Raccourcissez-les dans Réglages." : {
 
     },
-    "Les notifications d’Acquitte sont coupées dans les réglages de votre iPhone." : {
+    "Les notifications d’Acquitté sont coupées dans les réglages de votre iPhone." : {
 
     },
     "Les prix ne s’affichent pas. Vérifiez votre connexion, puis réessayez." : {
@@ -640,7 +640,7 @@
     "N° %@, remplacée" : {
 
     },
-    "Ne plus verrouiller Acquitte" : {
+    "Ne plus verrouiller Acquitté" : {
 
     },
     "Nom" : {
@@ -670,7 +670,7 @@
     "Ouvrir" : {
 
     },
-    "Ouvrir Acquitte" : {
+    "Ouvrir Acquitté" : {
 
     },
     "Ouvrir avec Face ID" : {
@@ -808,7 +808,7 @@
     "Sans envoi par e-mail" : {
 
     },
-    "Si iCloud est activé pour Acquitte, une copie est gardée dans votre espace iCloud privé, pour vos autres iPhone. Nous n’y avons pas accès." : {
+    "Si iCloud est activé pour Acquitté, une copie est gardée dans votre espace iCloud privé, pour vos autres iPhone. Nous n’y avons pas accès." : {
 
     },
     "Signature" : {
@@ -844,7 +844,7 @@
     "Terminer" : {
 
     },
-    "Textes vérifiés en décembre 2026. Acquitte ne remplace pas un conseil juridique." : {
+    "Textes vérifiés en décembre 2026. Acquitté ne remplace pas un conseil juridique." : {
 
     },
     "Total atteint : vous allez créer une quittance de loyer." : {
@@ -895,7 +895,7 @@
     "Vérifiez votre connexion, puis réessayez." : {
 
     },
-    "Verrouiller Acquitte" : {
+    "Verrouiller Acquitté" : {
 
     },
     "Verrouiller avec Face ID" : {

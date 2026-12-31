@@ -95,13 +95,13 @@ final class AppLock {
 
     func unlock() async {
         guard isLocked, !isAuthenticating else { return }
-        if await authenticate(String(localized: "Ouvrir Acquitte")) { isLocked = false }
+        if await authenticate(String(localized: "Ouvrir Acquitté")) { isLocked = false }
     }
 
     /// Allumer ou éteindre le verrouillage demande de prouver que c'est bien vous.
     func setEnabled(_ enabled: Bool) async {
         guard enabled != isEnabled, !isAuthenticating else { return }
-        let reason = enabled ? String(localized: "Verrouiller Acquitte") : String(localized: "Ne plus verrouiller Acquitte")
+        let reason = enabled ? String(localized: "Verrouiller Acquitté") : String(localized: "Ne plus verrouiller Acquitté")
         guard await authenticate(reason) else { return }
         isEnabled = enabled
         defaults.set(enabled, forKey: Self.enabledKey)

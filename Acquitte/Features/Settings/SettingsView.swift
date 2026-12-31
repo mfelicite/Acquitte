@@ -67,7 +67,7 @@ struct SettingsView: View {
         } footer: {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 if model.reminders.isBlocked {
-                    FormProblem(Text("Les notifications d’Acquitte sont coupées dans les réglages de votre iPhone."))
+                    FormProblem(Text("Les notifications d’Acquitté sont coupées dans les réglages de votre iPhone."))
                 }
                 legalNote
             }
@@ -109,6 +109,6 @@ struct SettingsView: View {
     }
 
     private var legalNote: some View {
-        FormFooter(Text("Textes vérifiés en décembre 2026. Acquitte ne remplace pas un conseil juridique."))
+        FormFooter(Text("Textes vérifiés en décembre 2026. Acquitté ne remplace pas un conseil juridique."))
     }
 }
