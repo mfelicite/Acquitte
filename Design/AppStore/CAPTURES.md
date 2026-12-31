@@ -17,6 +17,7 @@ xcrun simctl status_bar <identifiant> override --time "9:41" --batteryState disc
 TEST_RUNNER_CAPTURES=1 xcodebuild test -project Acquitte.xcodeproj -scheme Acquitte \
   -destination "name=Acquitte captures 6.3" -destination "name=Acquitte captures 6.9" -only-testing:AcquitteUITests/StoreCapturesTests
 swift Design/AppStore/Composer/images.swift
+swift Design/AppStore/Composer/covers.swift
 ```
 
 Dans le Simulateur, cocher I/O > Keyboard > Connect Hardware Keyboard, sinon le clavier couvre le rappel.

@@ -81,7 +81,16 @@ Conditions d'utilisation : https://www.apple.com/legal/internet-services/itunes/
 Première version d'Acquitte.
 ```
 
-## Images
+## Couvertures
+
+Visibles à partir d'iOS 27, dans l'emplacement des « creative assets » d'App Store Connect. L'aperçu d'App Store Connect montre le recadrage sur chaque appareil : le regarder avant d'envoyer.
+
+| Emplacement | Fichier | Taille |
+| --- | --- | --- |
+| En-tête de la fiche | `Couvertures/en-tete.png` | 3840 × 1646 |
+| Résultats de recherche | `Couvertures/recherche.png` | 3840 × 2560 |
+
+## Captures d'écran
 
 Dans `Images/`, à déposer dans cet ordre. `iPhone-6.3` (1206 × 2622) est la taille exigée par Apple pour une app iPhone, `iPhone-6.9` (1320 × 2868) est facultative. Voir `CAPTURES.md`.
 
@@ -99,6 +108,7 @@ Dans `Images/`, à déposer dans cet ordre. `iPhone-6.3` (1206 × 2622) est la t
 | Prix (France) | 9,99 € | 24,99 € |
 | Nom affiché | Acquitte annuel | Acquitte à vie |
 | Description | Documents illimités et récapitulatif annuel | Documents et logements illimités à vie |
+| Image promotionnelle (1024 × 1024) | `Achats/annuel.png` | `Achats/a-vie.png` |
 | Capture pour la validation | `Captures/iPhone-6.3/achat.png` | la même |
 
 ## Confidentialité de l'app
